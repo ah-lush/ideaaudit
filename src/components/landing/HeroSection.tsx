@@ -25,8 +25,17 @@ export function HeroSection() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-primary/5 to-background py-20 md:py-32">
-      <div className="container mx-auto px-4">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{
+          backgroundImage: "url('/images/hero.jpg')",
+        }}
+      />
+
+      <div className="absolute inset-0 bg-black/60" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -34,9 +43,22 @@ export function HeroSection() {
           className="mx-auto max-w-4xl text-center"
         >
           <motion.div variants={itemVariants} className="mb-6 inline-flex">
-            <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="font-medium text-primary">
+            <div className="flex items-center gap-2 rounded-full border border-primary/30 bg-primary/20 backdrop-blur-sm px-4 py-2 text-sm">
+              <motion.div
+                animate={{
+                  scale: [1, 1.5, 1],
+                  opacity: [1, 1, 0.5, 1],
+                  rotate: [0, 5, -5, 0],
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              >
+                <Sparkles className="h-4 w-4 text-primary" />
+              </motion.div>
+              <span className="font-medium text-primary-foreground">
                 AI-Powered Startup Validation
               </span>
             </div>
@@ -44,7 +66,7 @@ export function HeroSection() {
 
           <motion.h1
             variants={itemVariants}
-            className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
+            className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl"
           >
             Validate Your Startup
             <span className="bg-linear-to-r from-primary to-primary/70 bg-clip-text text-primary">
@@ -55,7 +77,7 @@ export function HeroSection() {
 
           <motion.p
             variants={itemVariants}
-            className="mb-10 text-lg text-muted-foreground md:text-xl"
+            className="mb-10 text-lg text-gray-200 md:text-xl"
           >
             Get comprehensive market analysis, competitive insights, and
             actionable feedback from AI. Make informed decisions before you
@@ -76,7 +98,7 @@ export function HeroSection() {
               <Button
                 size="lg"
                 variant="outline"
-                className="min-w-40 text-base"
+                className="min-w-40 text-base bg-white/10 text-white border-white/20 hover:bg-white/20"
               >
                 View Pricing
               </Button>
@@ -85,17 +107,14 @@ export function HeroSection() {
 
           <motion.p
             variants={itemVariants}
-            className="mt-6 text-sm text-muted-foreground"
+            className="mt-6 text-sm text-gray-300"
           >
             No credit card required. 3 free validations every month.
           </motion.p>
         </motion.div>
       </div>
 
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-[40%] left-[20%] h-125 w-125 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-[40%] right-[20%] h-125 w-125 rounded-full bg-primary/5 blur-3xl" />
-      </div>
+      <div className="absolute bottom-0 left-0 right-0 h-64 bg-linear-to-t from-gray-950 via-gray-950/80 to-transparent" />
     </section>
   )
 }
