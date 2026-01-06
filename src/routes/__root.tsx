@@ -5,6 +5,8 @@ import {
   createRootRouteWithContext,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { Header } from '@/components/layout/Header'
+import { Footer } from '@/components/layout/Footer'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
@@ -32,7 +34,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'IdeaAudit - AI Startup Idea Validator',
+      },
+      {
+        name: 'description',
+        content:
+          'Validate your startup idea with AI-powered market analysis, competitive insights, and comprehensive reports. Get actionable feedback in minutes.',
       },
     ],
     links: [
@@ -53,7 +60,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

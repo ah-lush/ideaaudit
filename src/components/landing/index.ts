@@ -1,0 +1,7 @@
+export { HeroSection } from './HeroSection'
+export { TargetAudience } from './TargetAudience'
+export { FeaturesSection } from './FeaturesSection'
+export { HowItWorks } from './HowItWorks'
+export { Testimonials } from './Testimonials'
+export { CTASection } from './CTASection'
+export { FAQSection } from './FAQSection'

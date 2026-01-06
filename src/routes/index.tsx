@@ -1,13 +1,28 @@
-import { Button } from '@/components/ui/button'
 import { createFileRoute } from '@tanstack/react-router'
+import {
+  HeroSection,
+  TargetAudience,
+  FeaturesSection,
+  HowItWorks,
+  Testimonials,
+  CTASection,
+  FAQSection,
+} from '@/components/landing'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/')({
+  component: LandingPage,
+})
 
-function App() {
+function LandingPage() {
   return (
-    <div className="text-3xl font-bold">
-      This is some simple text
-      <Button>shadcn button</Button>
+    <div className="flex flex-col">
+      <HeroSection />
+      <TargetAudience />
+      <FeaturesSection />
+      <HowItWorks />
+      <Testimonials />
+      <CTASection />
+      <FAQSection />
     </div>
   )
 }
