@@ -11,6 +11,7 @@ function SignUpPage() {
     <AuthLayout
       title="Create an account"
       subtitle="Start validating your startup ideas with AI-powered insights"
+      bgImage="/images/signup.jpg"
     >
       <SignUpForm />
     </AuthLayout>

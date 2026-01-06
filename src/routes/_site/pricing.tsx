@@ -33,7 +33,7 @@ const PRICING_FAQS = [
   },
 ]
 
-export const Route = createFileRoute('/pricing')({
+export const Route = createFileRoute('/_site/pricing')({
   component: PricingPage,
 })
 
@@ -59,29 +59,41 @@ function PricingPage() {
 
   return (
     <div className="flex flex-col">
-      <Section className="bg-muted/30">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-6 text-center"
-        >
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl"
-          >
-            Simple, Transparent Pricing
-          </motion.h1>
-          <motion.p
-            variants={itemVariants}
-            className="mx-auto max-w-2xl text-lg text-muted-foreground"
-          >
-            Start free, upgrade when you need more. No hidden fees, cancel
-            anytime.
-          </motion.p>
-        </motion.div>
-      </Section>
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: "url('/images/pricing.jpg')",
+          }}
+        />
 
+        <div className="absolute inset-0 bg-black/60" />
+
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="mx-auto max-w-4xl text-center space-y-6"
+          >
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl"
+            >
+              Simple, Transparent Pricing
+            </motion.h1>
+            <motion.p
+              variants={itemVariants}
+              className="mx-auto max-w-2xl text-lg text-gray-200 md:text-xl"
+            >
+              Start free, upgrade when you need more. No hidden fees, cancel
+              anytime.
+            </motion.p>
+          </motion.div>
+        </div>
+
+        <div className="absolute bottom-0 left-0 right-0 h-64 bg-linear-to-t from-gray-950 via-gray-950/80 to-transparent" />
+      </section>
       <Section>
         <motion.div
           variants={containerVariants}
@@ -157,7 +169,7 @@ function PricingPage() {
             <Link to="/auth/signup">
               <button
                 type="button"
-                className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-12 items-center cursor-pointer justify-center rounded-md bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Get Started Free
               </button>

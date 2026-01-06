@@ -11,6 +11,7 @@ function LoginPage() {
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to your account to continue validating ideas"
+      bgImage="/images/signin.jpg"
     >
       <LoginForm />
     </AuthLayout>
