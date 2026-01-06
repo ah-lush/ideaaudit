@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
+import { NotFound } from '@/components/NotFound'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
@@ -49,7 +50,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
-
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
 

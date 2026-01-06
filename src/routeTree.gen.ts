@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
+import { Route as CatchallRouteImport } from './routes/$[catchall]'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
@@ -18,6 +19,11 @@ import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatchallRoute = CatchallRouteImport.update({
+  id: '/$catchall',
+  path: '/$catchall',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -47,6 +53,7 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/$catchall': typeof CatchallRoute
   '/pricing': typeof SitePricingRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
+  '/$catchall': typeof CatchallRoute
   '/pricing': typeof SitePricingRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
@@ -62,6 +70,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/$catchall': typeof CatchallRoute
   '/_site': typeof SiteRouteWithChildren
   '/_site/pricing': typeof SitePricingRoute
   '/auth/login': typeof AuthLoginRoute
@@ -71,11 +80,24 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/pricing' | '/auth/login' | '/auth/signup' | '/' | '/api/trpc/$'
+  fullPaths:
+    | '/$catchall'
+    | '/pricing'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/'
+    | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/pricing' | '/auth/login' | '/auth/signup' | '/' | '/api/trpc/$'
+  to:
+    | '/$catchall'
+    | '/pricing'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/'
+    | '/api/trpc/$'
   id:
     | '__root__'
+    | '/$catchall'
     | '/_site'
     | '/_site/pricing'
     | '/auth/login'
@@ -85,6 +107,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  CatchallRoute: typeof CatchallRoute
   SiteRoute: typeof SiteRouteWithChildren
   AuthLoginRoute: typeof AuthLoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
@@ -98,6 +121,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: ''
       preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$catchall': {
+      id: '/$catchall'
+      path: '/$catchall'
+      fullPath: '/$catchall'
+      preLoaderRoute: typeof CatchallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/': {
@@ -151,6 +181,7 @@ const SiteRouteChildren: SiteRouteChildren = {
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  CatchallRoute: CatchallRoute,
   SiteRoute: SiteRouteWithChildren,
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,

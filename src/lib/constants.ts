@@ -188,16 +188,16 @@ export const HOW_IT_WORKS_STEPS = [
 ]
 
 export const NAV_LINKS = [
-  { name: 'Features', href: '#features' },
-  { name: 'How It Works', href: '#how-it-works' },
+  { name: 'Features', href: '/#features' },
+  { name: 'How It Works', href: '/#how-it-works' },
   { name: 'Pricing', href: '/pricing' },
 ]
 
 export const FOOTER_LINKS = {
   product: [
-    { name: 'Features', href: '#features' },
+    { name: 'Features', href: '/#features' },
     { name: 'Pricing', href: '/pricing' },
-    { name: 'About', href: '#about' },
+    { name: 'About', href: '/#about' },
   ],
   company: [
     { name: 'Blog', href: '/blog' },
