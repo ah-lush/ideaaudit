@@ -1,11 +1,6 @@
 import { PricingCard, PricingFeatures } from '@/components/pricing'
 import { Section } from '@/components/shared/Section'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { PRICING_TIERS } from '@/lib/constants'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
@@ -28,12 +23,11 @@ const PRICING_FAQS = [
   },
   {
     question: 'Is there a discount for annual billing?',
-    answer:
-      'Yes! You can save 20% by choosing annual billing. Pay $279/year instead of $348/year.',
+    answer: 'Yes! You can save 20% by choosing annual billing. Pay $279/year instead of $348/year.',
   },
 ]
 
-export const Route = createFileRoute('/_site/pricing')({
+export const Route = createFileRoute('/(site)/pricing')({
   component: PricingPage,
 })
 
@@ -82,12 +76,8 @@ function PricingPage() {
             >
               Simple, Transparent Pricing
             </motion.h1>
-            <motion.p
-              variants={itemVariants}
-              className="mx-auto max-w-2xl text-lg text-gray-200 md:text-xl"
-            >
-              Start free, upgrade when you need more. No hidden fees, cancel
-              anytime.
+            <motion.p variants={itemVariants} className="mx-auto max-w-2xl text-lg text-gray-200 md:text-xl">
+              Start free, upgrade when you need more. No hidden fees, cancel anytime.
             </motion.p>
           </motion.div>
         </div>
@@ -120,10 +110,7 @@ function PricingPage() {
           viewport={{ once: true, margin: '-100px' }}
           className="mx-auto max-w-3xl space-y-8"
         >
-          <motion.h2
-            variants={itemVariants}
-            className="text-center text-3xl font-bold tracking-tight md:text-4xl"
-          >
+          <motion.h2 variants={itemVariants} className="text-center text-3xl font-bold tracking-tight md:text-4xl">
             Frequently Asked Questions
           </motion.h2>
 
@@ -131,12 +118,8 @@ function PricingPage() {
             <Accordion type="single" collapsible>
               {PRICING_FAQS.map((faq, index) => (
                 <AccordionItem key={index} value={`item-${index}`}>
-                  <AccordionTrigger className="text-left">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    {faq.answer}
-                  </AccordionContent>
+                  <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
@@ -152,21 +135,14 @@ function PricingPage() {
           viewport={{ once: true, margin: '-100px' }}
           className="mx-auto max-w-3xl text-center"
         >
-          <motion.h2
-            variants={itemVariants}
-            className="mb-4 text-2xl font-bold md:text-3xl"
-          >
+          <motion.h2 variants={itemVariants} className="mb-4 text-2xl font-bold md:text-3xl">
             Start Risk-Free
           </motion.h2>
-          <motion.p
-            variants={itemVariants}
-            className="mb-8 text-lg text-muted-foreground"
-          >
-            No credit card required for free tier. Cancel anytime, no questions
-            asked.
+          <motion.p variants={itemVariants} className="mb-8 text-lg text-muted-foreground">
+            No credit card required for free tier. Cancel anytime, no questions asked.
           </motion.p>
           <motion.div variants={itemVariants}>
-            <Link to="/auth/signup">
+            <Link to="/signup">
               <button
                 type="button"
                 className="inline-flex h-12 items-center cursor-pointer justify-center rounded-md bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

@@ -87,6 +87,35 @@ src/
 - **Accordions**: `<Accordion>` from shadcn
 
 ### Animations (Framer Motion)
+
+#### For Tables (Use Reusable Constants)
+**ALWAYS use `TABLE_ANIMATION_VARIANTS` from `@/lib/constants` for table components:**
+
+```tsx
+import { motion } from 'framer-motion'
+import { TABLE_ANIMATION_VARIANTS } from '@/lib/constants'
+
+<motion.div
+  variants={TABLE_ANIMATION_VARIANTS.container}
+  initial="hidden"
+  animate="visible"
+>
+  <motion.div variants={TABLE_ANIMATION_VARIANTS.item}>
+    <h1>Table Title</h1>
+  </motion.div>
+  <motion.div variants={TABLE_ANIMATION_VARIANTS.item}>
+    <DataTable />
+  </motion.div>
+</motion.div>
+```
+
+**Available Variants:**
+- `TABLE_ANIMATION_VARIANTS.container` - Standard container with stagger
+- `TABLE_ANIMATION_VARIANTS.item` - Standard item (fade + slide up)
+- `TABLE_ANIMATION_VARIANTS.containerSlow` - Slower stagger for complex tables
+- `TABLE_ANIMATION_VARIANTS.itemSlow` - Slower, more dramatic entrance
+
+#### For Other Components
 ```tsx
 import { motion, type Variants } from 'framer-motion'
 
@@ -141,6 +170,7 @@ All content goes in `src/lib/constants.ts`:
 - `TARGET_AUDIENCES` - Who it's for
 - `NAV_LINKS` - Header nav
 - `FOOTER_LINKS` - Footer links
+- `TABLE_ANIMATION_VARIANTS` - Reusable table animation configs (see below)
 
 ---
 

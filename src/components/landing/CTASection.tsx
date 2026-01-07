@@ -53,7 +53,7 @@ export function CTASection() {
           variants={itemVariants}
           className="flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
-          <Link to="/auth/signup">
+          <Link to="/signup">
             <Button size="lg" className="min-w-50 text-base">
               Get Started Free
               <ArrowRight className="ml-2 h-5 w-5" />

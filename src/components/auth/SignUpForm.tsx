@@ -161,7 +161,7 @@ export function SignUpForm() {
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{' '}
           <Link
-            to="/auth/login"
+            to="/login"
             className="font-semibold text-primary hover:underline"
           >
             Sign in

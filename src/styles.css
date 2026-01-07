@@ -147,4 +147,12 @@ code {
   .bg-gradient-conic {
     background-image: conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops));
   }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }

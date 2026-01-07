@@ -35,7 +35,7 @@ export function PricingCard({ tier }: PricingCardProps) {
 
       <CardContent className="flex flex-1 flex-col gap-6">
         <Link
-          to={tier.id === 'free' ? '/auth/signup' : '/auth/signup'}
+          to="/signup"
           className="w-full"
         >
           <Button

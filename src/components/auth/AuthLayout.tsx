@@ -28,21 +28,13 @@ const BENEFITS = [
   },
 ]
 
-export function AuthLayout({
-  children,
-  title,
-  subtitle,
-  bgImage,
-}: AuthLayoutProps) {
+export function AuthLayout({ children, title, subtitle, bgImage }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen lg:min-h-0">
       <div className="hidden lg:flex lg:flex-1 lg:flex-col overflow-hidden relative">
         {bgImage && (
           <>
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${bgImage}')` }}
-            />
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${bgImage}')` }} />
             <div className="absolute inset-0 bg-black/60" />
           </>
         )}
@@ -59,9 +51,7 @@ export function AuthLayout({
           </div>
 
           <div className="flex-1 flex flex-col justify-center px-12">
-            <h1 className="text-4xl font-bold tracking-tight text-white mb-4">
-              {title}
-            </h1>
+            <h1 className="text-4xl font-bold tracking-tight text-white mb-4">{title}</h1>
             <p className="text-xl text-gray-200 mb-8">{subtitle}</p>
 
             <div className="space-y-6">
@@ -73,12 +63,8 @@ export function AuthLayout({
                       <Icon className="h-6 w-6 text-primary-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-white text-lg">
-                        {benefit.title}
-                      </h3>
-                      <p className="text-sm text-gray-300">
-                        {benefit.description}
-                      </p>
+                      <h3 className="font-semibold text-white text-lg">{benefit.title}</h3>
+                      <p className="text-sm text-gray-300">{benefit.description}</p>
                     </div>
                   </div>
                 )
@@ -87,9 +73,7 @@ export function AuthLayout({
           </div>
 
           <div className="px-12">
-            <p className="text-sm text-gray-400">
-              © 2025 IdeaAudit. All rights reserved.
-            </p>
+            <p className="text-sm text-gray-400">© 2025 IdeaAudit. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -97,10 +81,7 @@ export function AuthLayout({
       <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 lg:min-h-screen">
         <div className="w-full max-w-md">
           <div className="lg:hidden mb-6">
-            <Link
-              to="/"
-              className="inline-flex items-center text-muted-foreground hover:text-primary mb-4 text-sm"
-            >
+            <Link to="/" className="inline-flex items-center text-muted-foreground hover:text-primary mb-4 text-sm">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to home
             </Link>

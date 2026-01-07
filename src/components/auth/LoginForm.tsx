@@ -1,24 +1,21 @@
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().min(1, 'Please enter a valid email address').email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
+  role: z.enum(['user', 'admin'], {
+    message: 'Please select a role',
+  }),
   rememberMe: z.boolean().optional(),
 })
 
@@ -32,6 +29,7 @@ export function LoginForm() {
     defaultValues: {
       email: '',
       password: '',
+      role: 'user',
       rememberMe: false,
     },
   })
@@ -39,8 +37,16 @@ export function LoginForm() {
   async function onSubmit(data: LoginFormValues) {
     setIsLoading(true)
     console.log('Login:', data)
+
+    // Save to localStorage for demo purposes
+    localStorage.setItem('isAuthenticated', 'true')
+    localStorage.setItem('userRole', data.role)
+
     await new Promise((resolve) => setTimeout(resolve, 1000))
     setIsLoading(false)
+
+    // Navigate to dashboard
+    window.location.href = '/dashboard'
   }
 
   return (
@@ -76,6 +82,28 @@ export function LoginForm() {
 
         <FormField
           control={form.control}
+          name="role"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Login As</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="user">User</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
           name="rememberMe"
           render={(props) => (
             <FormItem className="flex flex-row items-center space-x-3 space-y-0">
@@ -102,7 +130,7 @@ export function LoginForm() {
 
         <p className="text-center text-sm text-muted-foreground">
           Don't have an account?{' '}
-          <Link to="/auth/signup" className="font-semibold text-primary hover:underline">
+          <Link to="/signup" className="font-semibold text-primary hover:underline">
             Sign up
           </Link>
         </p>

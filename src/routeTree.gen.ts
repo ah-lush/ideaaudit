@@ -9,42 +9,84 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SiteRouteImport } from './routes/_site'
 import { Route as CatchallRouteImport } from './routes/$[catchall]'
-import { Route as SiteIndexRouteImport } from './routes/_site/index'
-import { Route as AuthSignupRouteImport } from './routes/auth/signup'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as SitePricingRouteImport } from './routes/_site/pricing'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as siteRouteRouteImport } from './routes/(site)/route'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as siteIndexRouteImport } from './routes/(site)/index'
+import { Route as InsightsIdRouteImport } from './routes/insights.$id'
+import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
+import { Route as DashboardNotificationsRouteImport } from './routes/dashboard/notifications'
+import { Route as DashboardInsightsRouteImport } from './routes/dashboard/insights'
+import { Route as sitePricingRouteImport } from './routes/(site)/pricing'
+import { Route as authSignupRouteImport } from './routes/(auth)/signup'
+import { Route as authLoginRouteImport } from './routes/(auth)/login'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
-const SiteRoute = SiteRouteImport.update({
-  id: '/_site',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CatchallRoute = CatchallRouteImport.update({
   id: '/$catchall',
   path: '/$catchall',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SiteIndexRoute = SiteIndexRouteImport.update({
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteRouteRoute = siteRouteRouteImport.update({
+  id: '/(site)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/auth/signup',
-  path: '/auth/signup',
+const siteIndexRoute = siteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => siteRouteRoute,
+} as any)
+const InsightsIdRoute = InsightsIdRouteImport.update({
+  id: '/insights/$id',
+  path: '/insights/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
-  getParentRoute: () => rootRouteImport,
+const DashboardUsersRoute = DashboardUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const SitePricingRoute = SitePricingRouteImport.update({
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardNotificationsRoute = DashboardNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardInsightsRoute = DashboardInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const sitePricingRoute = sitePricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => siteRouteRoute,
+} as any)
+const authSignupRoute = authSignupRouteImport.update({
+  id: '/(auth)/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authLoginRoute = authLoginRouteImport.update({
+  id: '/(auth)/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
@@ -53,76 +95,111 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/$catchall': typeof CatchallRoute
-  '/pricing': typeof SitePricingRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/': typeof SiteIndexRoute
+  '/login': typeof authLoginRoute
+  '/signup': typeof authSignupRoute
+  '/pricing': typeof sitePricingRoute
+  '/dashboard/insights': typeof DashboardInsightsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/users': typeof DashboardUsersRoute
+  '/insights/$id': typeof InsightsIdRoute
+  '/': typeof siteIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
   '/$catchall': typeof CatchallRoute
-  '/pricing': typeof SitePricingRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/': typeof SiteIndexRoute
+  '/login': typeof authLoginRoute
+  '/signup': typeof authSignupRoute
+  '/pricing': typeof sitePricingRoute
+  '/dashboard/insights': typeof DashboardInsightsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/users': typeof DashboardUsersRoute
+  '/insights/$id': typeof InsightsIdRoute
+  '/': typeof siteIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/(site)': typeof siteRouteRouteWithChildren
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/$catchall': typeof CatchallRoute
-  '/_site': typeof SiteRouteWithChildren
-  '/_site/pricing': typeof SitePricingRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/_site/': typeof SiteIndexRoute
+  '/(auth)/login': typeof authLoginRoute
+  '/(auth)/signup': typeof authSignupRoute
+  '/(site)/pricing': typeof sitePricingRoute
+  '/dashboard/insights': typeof DashboardInsightsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/users': typeof DashboardUsersRoute
+  '/insights/$id': typeof InsightsIdRoute
+  '/(site)/': typeof siteIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/dashboard'
     | '/$catchall'
+    | '/login'
+    | '/signup'
     | '/pricing'
-    | '/auth/login'
-    | '/auth/signup'
+    | '/dashboard/insights'
+    | '/dashboard/notifications'
+    | '/dashboard/settings'
+    | '/dashboard/users'
+    | '/insights/$id'
     | '/'
+    | '/dashboard/'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$catchall'
+    | '/login'
+    | '/signup'
     | '/pricing'
-    | '/auth/login'
-    | '/auth/signup'
+    | '/dashboard/insights'
+    | '/dashboard/notifications'
+    | '/dashboard/settings'
+    | '/dashboard/users'
+    | '/insights/$id'
     | '/'
+    | '/dashboard'
     | '/api/trpc/$'
   id:
     | '__root__'
+    | '/(site)'
+    | '/dashboard'
     | '/$catchall'
-    | '/_site'
-    | '/_site/pricing'
-    | '/auth/login'
-    | '/auth/signup'
-    | '/_site/'
+    | '/(auth)/login'
+    | '/(auth)/signup'
+    | '/(site)/pricing'
+    | '/dashboard/insights'
+    | '/dashboard/notifications'
+    | '/dashboard/settings'
+    | '/dashboard/users'
+    | '/insights/$id'
+    | '/(site)/'
+    | '/dashboard/'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  siteRouteRoute: typeof siteRouteRouteWithChildren
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   CatchallRoute: typeof CatchallRoute
-  SiteRoute: typeof SiteRouteWithChildren
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthSignupRoute: typeof AuthSignupRoute
+  authLoginRoute: typeof authLoginRoute
+  authSignupRoute: typeof authSignupRoute
+  InsightsIdRoute: typeof InsightsIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_site': {
-      id: '/_site'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof SiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/$catchall': {
       id: '/$catchall'
       path: '/$catchall'
@@ -130,33 +207,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatchallRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_site/': {
-      id: '/_site/'
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)': {
+      id: '/(site)'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof siteRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/(site)/': {
+      id: '/(site)/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof SiteIndexRouteImport
-      parentRoute: typeof SiteRoute
+      preLoaderRoute: typeof siteIndexRouteImport
+      parentRoute: typeof siteRouteRoute
     }
-    '/auth/signup': {
-      id: '/auth/signup'
-      path: '/auth/signup'
-      fullPath: '/auth/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
+    '/insights/$id': {
+      id: '/insights/$id'
+      path: '/insights/$id'
+      fullPath: '/insights/$id'
+      preLoaderRoute: typeof InsightsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/auth/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof rootRouteImport
+    '/dashboard/users': {
+      id: '/dashboard/users'
+      path: '/users'
+      fullPath: '/dashboard/users'
+      preLoaderRoute: typeof DashboardUsersRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_site/pricing': {
-      id: '/_site/pricing'
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/notifications': {
+      id: '/dashboard/notifications'
+      path: '/notifications'
+      fullPath: '/dashboard/notifications'
+      preLoaderRoute: typeof DashboardNotificationsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/insights': {
+      id: '/dashboard/insights'
+      path: '/insights'
+      fullPath: '/dashboard/insights'
+      preLoaderRoute: typeof DashboardInsightsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/(site)/pricing': {
+      id: '/(site)/pricing'
       path: '/pricing'
       fullPath: '/pricing'
-      preLoaderRoute: typeof SitePricingRouteImport
-      parentRoute: typeof SiteRoute
+      preLoaderRoute: typeof sitePricingRouteImport
+      parentRoute: typeof siteRouteRoute
+    }
+    '/(auth)/signup': {
+      id: '/(auth)/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof authSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/login': {
+      id: '/(auth)/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof authLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
       id: '/api/trpc/$'
@@ -168,23 +301,47 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface SiteRouteChildren {
-  SitePricingRoute: typeof SitePricingRoute
-  SiteIndexRoute: typeof SiteIndexRoute
+interface siteRouteRouteChildren {
+  sitePricingRoute: typeof sitePricingRoute
+  siteIndexRoute: typeof siteIndexRoute
 }
 
-const SiteRouteChildren: SiteRouteChildren = {
-  SitePricingRoute: SitePricingRoute,
-  SiteIndexRoute: SiteIndexRoute,
+const siteRouteRouteChildren: siteRouteRouteChildren = {
+  sitePricingRoute: sitePricingRoute,
+  siteIndexRoute: siteIndexRoute,
 }
 
-const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+const siteRouteRouteWithChildren = siteRouteRoute._addFileChildren(
+  siteRouteRouteChildren,
+)
+
+interface DashboardRouteRouteChildren {
+  DashboardInsightsRoute: typeof DashboardInsightsRoute
+  DashboardNotificationsRoute: typeof DashboardNotificationsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardUsersRoute: typeof DashboardUsersRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardInsightsRoute: DashboardInsightsRoute,
+  DashboardNotificationsRoute: DashboardNotificationsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardUsersRoute: DashboardUsersRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
+  siteRouteRoute: siteRouteRouteWithChildren,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   CatchallRoute: CatchallRoute,
-  SiteRoute: SiteRouteWithChildren,
-  AuthLoginRoute: AuthLoginRoute,
-  AuthSignupRoute: AuthSignupRoute,
+  authLoginRoute: authLoginRoute,
+  authSignupRoute: authSignupRoute,
+  InsightsIdRoute: InsightsIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -95,7 +95,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                 transition={{ delay: 0.5 }}
                 className="space-y-4 pb-8"
               >
-                <Link to="/auth/login" onClick={onClose} className="block">
+                <Link to="/login" onClick={onClose} className="block">
                   <Button
                     variant="outline"
                     className="w-full bg-background/10 text-primary-foreground hover:bg-background/20 border-primary-foreground/20"
@@ -104,7 +104,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                     Sign In
                   </Button>
                 </Link>
-                <Link to="/auth/signup" onClick={onClose} className="block">
+                <Link to="/signup" onClick={onClose} className="block">
                   <Button
                     className="w-full bg-background text-primary hover:bg-background/90"
                     size="lg"

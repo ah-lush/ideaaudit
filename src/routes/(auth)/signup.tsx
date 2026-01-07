@@ -2,7 +2,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout'
 import { SignUpForm } from '@/components/auth/SignUpForm'
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/auth/signup')({
+export const Route = createFileRoute('/(auth)/signup')({
   component: SignUpPage,
 })
 

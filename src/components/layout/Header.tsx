@@ -35,12 +35,12 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <div className="hidden md:flex md:items-center md:gap-3">
-              <Link to="/auth/login">
+              <Link to="/login">
                 <Button variant="ghost" size="sm">
                   Sign In
                 </Button>
               </Link>
-              <Link to="/auth/signup">
+              <Link to="/signup">
                 <Button size="sm">Get Started</Button>
               </Link>
             </div>

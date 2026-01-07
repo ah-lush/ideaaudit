@@ -1,15 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
 import {
-  HeroSection,
-  TargetAudience,
-  FeaturesSection,
-  HowItWorks,
-  Testimonials,
   CTASection,
   FAQSection,
+  FeaturesSection,
+  HeroSection,
+  HowItWorks,
+  TargetAudience,
+  Testimonials,
 } from '@/components/landing'
+import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/_site/')({
+export const Route = createFileRoute('/(site)/')({
   component: LandingPage,
 })
 

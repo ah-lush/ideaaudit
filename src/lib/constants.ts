@@ -1,3 +1,4 @@
+import type { Variants } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import {
   BarChart3,
@@ -22,38 +23,32 @@ export const FEATURES: Feature[] = [
   {
     icon: BarChart3,
     title: 'Market Analysis',
-    description:
-      'Understand your total addressable market, growth rate, and key trends to make informed decisions.',
+    description: 'Understand your total addressable market, growth rate, and key trends to make informed decisions.',
   },
   {
     icon: Target,
     title: 'Competitive Landscape',
-    description:
-      'Analyze competitors, identify differentiation opportunities, and build your competitive moat.',
+    description: 'Analyze competitors, identify differentiation opportunities, and build your competitive moat.',
   },
   {
     icon: Zap,
     title: 'Phase Breakdown',
-    description:
-      'Get a clear roadmap from MVP to launch with actionable milestones and timelines.',
+    description: 'Get a clear roadmap from MVP to launch with actionable milestones and timelines.',
   },
   {
     icon: Lightbulb,
     title: 'Tech Stack Recommendations',
-    description:
-      'Expert recommendations on the best technologies and tools for your specific project.',
+    description: 'Expert recommendations on the best technologies and tools for your specific project.',
   },
   {
     icon: Shield,
     title: 'Risk Assessment',
-    description:
-      'Identify technical, market, and financial risks before they become problems.',
+    description: 'Identify technical, market, and financial risks before they become problems.',
   },
   {
     icon: FileText,
     title: 'Professional PDF Report',
-    description:
-      'Receive a comprehensive 15+ page PDF documentation you can share with investors and team.',
+    description: 'Receive a comprehensive 15+ page PDF documentation you can share with investors and team.',
   },
 ]
 
@@ -73,12 +68,7 @@ export const PRICING_TIERS: PricingTier[] = [
     name: 'Free',
     price: '$0',
     subtitle: 'Perfect for trying out',
-    features: [
-      '3 validations per month',
-      'Basic market analysis',
-      'Standard report',
-      'Email support',
-    ],
+    features: ['3 validations per month', 'Basic market analysis', 'Standard report', 'Email support'],
     ctaText: 'Get Started Free',
   },
   {
@@ -170,20 +160,17 @@ export const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     title: 'Describe Your Idea',
-    description:
-      'Fill out our simple form with your startup details, target market, and goals.',
+    description: 'Fill out our simple form with your startup details, target market, and goals.',
   },
   {
     step: '02',
     title: 'AI Analysis',
-    description:
-      'Our AI analyzes your idea using advanced machine learning and industry data.',
+    description: 'Our AI analyzes your idea using advanced machine learning and industry data.',
   },
   {
     step: '03',
     title: 'Get Your Report',
-    description:
-      'Receive a detailed validation report with market analysis, recommendations, and PDF.',
+    description: 'Receive a detailed validation report with market analysis, recommendations, and PDF.',
   },
 ]
 
@@ -209,4 +196,44 @@ export const FOOTER_LINKS = {
     { name: 'Terms of Service', href: '/terms' },
     { name: 'Cookie Policy', href: '/cookies' },
   ],
+}
+
+export const TABLE_ANIMATION_VARIANTS = {
+  container: {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  } satisfies Variants,
+
+  item: {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.3, ease: [0.25, 0.1, 0.25, 1] },
+    },
+  } satisfies Variants,
+
+  containerSlow: {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  } satisfies Variants,
+
+  itemSlow: {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] },
+    },
+  } satisfies Variants,
 }
