@@ -10,39 +10,29 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useAuth } from '@/hooks/use-auth'
+import { toast } from 'sonner'
+import { signupSchema } from '@/validators/auth-validator'
 
-const signUpSchema = z
-  .object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Please enter a valid email address'),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters')
-      .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-      .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-      .regex(/[0-9]/, 'Password must contain at least one number'),
-    confirmPassword: z.string(),
-    agreeToTerms: z.boolean().refine((val) => val === true, {
-      message: 'You must agree to the terms and conditions',
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+// Extend the signup schema with agreeToTerms
+const signUpFormSchema = signupSchema.extend({
+  agreeToTerms: z.boolean().refine((val) => val === true, {
+    message: 'You must agree to the terms and conditions',
+  }),
+})
 
-type SignUpFormValues = z.infer<typeof signUpSchema>
+type SignUpFormValues = z.infer<typeof signUpFormSchema>
 
 export function SignUpForm() {
-  const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
+  const { signup } = useAuth()
 
   const form = useForm<SignUpFormValues>({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(signUpFormSchema),
     defaultValues: {
       name: '',
       email: '',
@@ -53,18 +43,22 @@ export function SignUpForm() {
   })
 
   async function onSubmit(data: SignUpFormValues) {
-    setIsLoading(true)
-
-    // TODO: Implement actual sign-up logic with tRPC
-    console.log('Sign up:', data)
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    setIsLoading(false)
-
-    // Redirect to dashboard (or login page for now)
-    // await router.push('/dashboard')
+    signup.mutate(
+      { name: data.name, email: data.email, password: data.password },
+      {
+        onSuccess: (result) => {
+          toast.success(result.message)
+          // Navigate to verify page with email
+          navigate({
+            to: '/verify-email',
+            search: { email: result.email || data.email },
+          })
+        },
+        onError: (error) => {
+          toast.error(error.message || 'Signup failed')
+        },
+      }
+    )
   }
 
   return (
@@ -147,8 +141,8 @@ export function SignUpForm() {
           )}
         />
 
-        <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-          {isLoading ? (
+        <Button type="submit" className="w-full" size="lg" disabled={signup.isPending}>
+          {signup.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Creating account...

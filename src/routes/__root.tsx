@@ -6,21 +6,21 @@ import {
   Outlet,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { QueryClient } from '@tanstack/react-query'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { NotFound } from '@/components/NotFound'
+import { Provider } from '@/integrations/tanstack-query/root-provider'
+import superjson from 'superjson'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
-
-import type { QueryClient } from '@tanstack/react-query'
 
 import type { TRPCRouter } from '@/integrations/trpc/router'
 import type { TRPCOptionsProxy } from '@trpc/tanstack-react-query'
 
 interface MyRouterContext {
   queryClient: QueryClient
-
   trpc: TRPCOptionsProxy<TRPCRouter>
 }
 
@@ -51,32 +51,55 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
   notFoundComponent: NotFound,
+  component: RootComponent,
   shellComponent: RootDocument,
 })
 
 function RootDocument() {
+  // Create a QueryClient for the shell (server-side)
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      dehydrate: { serializeData: superjson.serialize },
+      hydrate: { deserializeData: superjson.deserialize },
+    },
+  })
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <ScrollToTop />
-        <Outlet />
-        <TanStackDevtools
-          config={{
-            position: 'bottom-right',
-          }}
-          plugins={[
-            {
-              name: 'Tanstack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            TanStackQueryDevtools,
-          ]}
-        />
-        <Scripts />
+        <RootDocumentContent queryClient={queryClient} />
       </body>
     </html>
   )
+}
+
+function RootDocumentContent({ queryClient }: { queryClient: QueryClient }) {
+  return (
+    <>
+      <ScrollToTop />
+      <Provider queryClient={queryClient}>
+        <Outlet />
+      </Provider>
+      <TanStackDevtools
+        config={{
+          position: 'bottom-right',
+        }}
+        plugins={[
+          {
+            name: 'Tanstack Router',
+            render: <TanStackRouterDevtoolsPanel />,
+          },
+          TanStackQueryDevtools,
+        ]}
+      />
+      <Scripts />
+    </>
+  )
+}
+
+function RootComponent() {
+  return <Outlet />
 }
