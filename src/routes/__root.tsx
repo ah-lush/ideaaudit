@@ -1,15 +1,11 @@
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import {
-  HeadContent,
-  Scripts,
-  createRootRouteWithContext,
-  Outlet,
-} from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { QueryClient } from '@tanstack/react-query'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { NotFound } from '@/components/NotFound'
+import { Toaster } from '@/components/ui/sonner'
 import { Provider } from '@/integrations/tanstack-query/root-provider'
+import { TanStackDevtools } from '@tanstack/react-devtools'
+import { QueryClient } from '@tanstack/react-query'
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import superjson from 'superjson'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -56,7 +52,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument() {
-  // Create a QueryClient for the shell (server-side)
   const queryClient = new QueryClient({
     defaultOptions: {
       dehydrate: { serializeData: superjson.serialize },
@@ -83,6 +78,7 @@ function RootDocumentContent({ queryClient }: { queryClient: QueryClient }) {
       <Provider queryClient={queryClient}>
         <Outlet />
       </Provider>
+      <Toaster position="top-right" closeButton />
       <TanStackDevtools
         config={{
           position: 'bottom-right',

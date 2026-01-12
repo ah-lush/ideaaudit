@@ -37,10 +37,8 @@ export const authRouter = createTRPCRouter({
         password: z.string(),
       }),
     )
-    .mutation(async ({ input, ctx }) => {
-      return authService.login(input, (key, value, options) => {
-        ctx.res.headers.append('set-cookie', `${key}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; ${options}`)
-      })
+    .mutation(async ({ input }) => {
+      return authService.login(input)
     }),
 
   logout: publicProcedure.mutation(async ({ ctx }) => {
@@ -51,9 +49,7 @@ export const authRouter = createTRPCRouter({
       if (key) cookies[key] = v.join('=')
     })
 
-    return authService.logout(cookies.refresh_token, (key, value, options) => {
-      ctx.res.headers.append('set-cookie', `${key}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; ${options}`)
-    })
+    return authService.logout(cookies.refresh_token)
   }),
 
   me: protectedProcedure.query(({ ctx }) => {

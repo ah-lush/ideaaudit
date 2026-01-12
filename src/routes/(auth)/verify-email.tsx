@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { OTPInput } from '@/components/auth/OTPInput'
 import { ResendOTP } from '@/components/auth/ResendOTP'
@@ -7,8 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
-import { Loader2, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/(auth)/verify-email')({
@@ -57,7 +56,7 @@ function VerifyEmailPage() {
           setError(err.message || 'Verification failed')
           toast.error(err.message || 'Verification failed')
         },
-      }
+      },
     )
   }
 
@@ -76,18 +75,14 @@ function VerifyEmailPage() {
         onError: (err) => {
           toast.error(err.message || 'Failed to resend OTP')
         },
-      }
+      },
     )
     return { success: true, message: 'Sending...' }
   }
 
   if (isVerified) {
     return (
-      <AuthLayout
-        title="Email Verified!"
-        subtitle="Redirecting you to login..."
-        bgImage="/images/verify.jpg"
-      >
+      <AuthLayout title="Email Verified!" subtitle="Redirecting you to login..." bgImage="/images/signup.jpg">
         <div className="flex flex-col items-center justify-center py-12">
           <CheckCircle2 className="h-20 w-20 text-primary mb-4" />
           <p className="text-center text-muted-foreground">
@@ -102,10 +97,9 @@ function VerifyEmailPage() {
     <AuthLayout
       title="Verify your email"
       subtitle="Enter the 6-digit code sent to your email"
-      bgImage="/images/verify.jpg"
+      bgImage="/images/signup.jpg"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Email Input */}
         <div className="space-y-2">
           <Label htmlFor="email">Email address</Label>
           <Input
@@ -119,16 +113,9 @@ function VerifyEmailPage() {
           />
         </div>
 
-        {/* OTP Input */}
         <div className="space-y-4">
           <Label>Verification Code</Label>
-          <OTPInput
-            length={6}
-            value={otp}
-            onChange={setOtp}
-            disabled={verifyEmail.isPending}
-            error={!!error}
-          />
+          <OTPInput length={6} value={otp} onChange={setOtp} disabled={verifyEmail.isPending} error={!!error} />
 
           {error && (
             <div className="flex items-center gap-2 text-sm text-destructive">
@@ -138,10 +125,8 @@ function VerifyEmailPage() {
           )}
         </div>
 
-        {/* Resend OTP */}
         <ResendOTP onResend={handleResend} disabled={!email || resendOTP.isPending} />
 
-        {/* Submit Button */}
         <Button type="submit" className="w-full" disabled={verifyEmail.isPending || !otp || !email}>
           {verifyEmail.isPending ? (
             <>
@@ -153,7 +138,6 @@ function VerifyEmailPage() {
           )}
         </Button>
 
-        {/* Back to Signup */}
         <div className="flex items-center justify-center gap-2 text-sm">
           <Button
             type="button"

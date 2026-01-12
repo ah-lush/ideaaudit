@@ -1,12 +1,13 @@
 import { forwardRef, useEffect, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 
-interface OTPInputProps extends React.ComponentProps<'div'> {
+interface OTPInputProps {
   length?: number
   value: string
   onChange: (value: string) => void
   disabled?: boolean
   error?: boolean
+  className?: string
 }
 
 export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(
@@ -75,12 +76,34 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(
       e.target.select()
     }
 
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>, index: number) => {
+      e.preventDefault()
+      const pastedData = e.clipboardData.getData('text').slice(0, length - index)
+
+      // Filter to only keep digits
+      const digitsOnly = pastedData.replace(/\D/g, '')
+
+      const newValue = [...innerValue]
+      for (let i = 0; i < digitsOnly.length && index + i < length; i++) {
+        newValue[index + i] = digitsOnly[i] || ''
+      }
+      setInnerValue(newValue)
+      onChange(newValue.join(''))
+
+      // Focus the next empty input or the last filled one
+      const nextEmptyIndex = newValue.findIndex((val, i) => i >= index && !val)
+      const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : length - 1
+      inputRefs.current[focusIndex]?.focus()
+    }
+
     return (
       <div ref={ref} className={`flex gap-2 justify-center ${className}`} {...props}>
         {Array.from({ length }).map((_, index) => (
           <Input
             key={index}
-            ref={(el) => (inputRefs.current[index] = el)}
+            ref={(el) => {
+              if (el) inputRefs.current[index] = el
+            }}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -89,6 +112,7 @@ export const OTPInput = forwardRef<HTMLDivElement, OTPInputProps>(
             onChange={(e) => handleChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             onFocus={handleFocus}
+            onPaste={(e) => handlePaste(e, index)}
             disabled={disabled}
             className={`w-12 h-14 text-center text-2xl font-semibold ${
               error

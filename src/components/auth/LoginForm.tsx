@@ -1,20 +1,29 @@
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { useAuth } from '@/hooks/use-auth'
+import { useAuthStore } from '@/stores/auth.store'
+import { loginSchema } from '@/validators/auth-validator'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { useAuth } from '@/hooks/use-auth'
 import { toast } from 'sonner'
-import { loginSchema } from '@/validators/auth-validator'
+import { z } from 'zod'
 
 type LoginFormValues = z.infer<typeof loginSchema>
 
 export function LoginForm() {
   const navigate = useNavigate()
   const { login } = useAuth()
+  const { user, isAuthenticated } = useAuthStore()
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate({ to: '/dashboard' })
+    }
+  }, [isAuthenticated, user, navigate])
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -30,12 +39,11 @@ export function LoginForm() {
       {
         onSuccess: (result) => {
           toast.success(result.message)
-          navigate({ to: '/dashboard' })
         },
         onError: (error) => {
           toast.error(error.message || 'Login failed')
         },
-      }
+      },
     )
   }
 
@@ -63,10 +71,7 @@ export function LoginForm() {
             <FormItem>
               <div className="flex items-center justify-between">
                 <FormLabel>Password</FormLabel>
-                <Link
-                  to="/forgot-password"
-                  className="text-xs text-primary hover:underline"
-                >
+                <Link to="/forgot-password" className="text-xs text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>

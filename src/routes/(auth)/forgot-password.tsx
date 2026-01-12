@@ -1,12 +1,11 @@
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
-import { Loader2, ArrowLeft, Mail } from 'lucide-react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { ArrowLeft, Loader2, Mail } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/(auth)/forgot-password')({
@@ -41,7 +40,7 @@ function ForgotPasswordPage() {
           setError(err.message || 'Failed to send reset email')
           toast.error(err.message || 'Failed to send reset email')
         },
-      }
+      },
     )
   }
 
@@ -58,8 +57,8 @@ function ForgotPasswordPage() {
               <Mail className="h-12 w-12 text-primary" />
             </div>
             <p className="text-center text-muted-foreground">
-              We've sent a password reset link to <strong>{email}</strong>. Please check your
-              inbox and follow the instructions.
+              We've sent a password reset link to <strong>{email}</strong>. Please check your inbox and follow the
+              instructions.
             </p>
           </div>
 
@@ -76,12 +75,7 @@ function ForgotPasswordPage() {
               Didn't receive the email? Try again
             </Button>
 
-            <Button
-              type="button"
-              variant="link"
-              className="w-full"
-              onClick={() => navigate({ to: '/login' })}
-            >
+            <Button type="button" variant="link" className="w-full" onClick={() => navigate({ to: '/login' })}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to login
             </Button>
@@ -95,7 +89,7 @@ function ForgotPasswordPage() {
     <AuthLayout
       title="Forgot your password?"
       subtitle="Enter your email and we'll send you a reset link"
-      bgImage="/images/forgot-password.jpg"
+      bgImage="/images/signin.jpg"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">

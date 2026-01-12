@@ -17,6 +17,9 @@ export const Route = createFileRoute('/api/trpc/$')({
     handlers: {
       GET: handler,
       POST: handler,
+      PUT: handler,
+      PATCH: handler,
+      DELETE: handler,
     },
   },
 })

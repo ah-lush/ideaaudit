@@ -23,9 +23,9 @@ export class EmailService {
 
   async sendVerificationEmail(email: string, name: string, otp: string): Promise<void> {
     const mailOptions = {
-      from: `"BioPet" <${FROM_EMAIL}>`,
+      from: `"Idea Audit" <${FROM_EMAIL}>`,
       to: email,
-      subject: 'Verify Your Email - BioPet',
+      subject: 'Verify Your Email - Idea Audit',
       html: this.getVerificationTemplate(name, otp),
     }
 
@@ -164,7 +164,7 @@ export class EmailService {
 <body>
   <div class="container">
     <div class="header">
-      <h1>🐾 BioPet</h1>
+      <h1> Idea Audit</h1>
     </div>
     <div class="content">
       <p class="greeting">Hi ${name},</p>

@@ -1,16 +1,29 @@
 import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { NAV_LINKS } from '@/lib/constants'
 import { Link } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { LogOut, User, X } from 'lucide-react'
+import type { AuthUser } from '@/types/auth'
 import { useEffect } from 'react'
 
 interface MobileNavProps {
   open: boolean
   onClose: () => void
+  isAuthenticated?: boolean
+  user?: AuthUser | null
+  userInitials?: string
+  onLogout?: () => void
 }
 
-export function MobileNav({ open, onClose }: MobileNavProps) {
+export function MobileNav({
+  open,
+  onClose,
+  isAuthenticated = false,
+  user = null,
+  userInitials = 'U',
+  onLogout,
+}: MobileNavProps) {
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden'
@@ -95,23 +108,73 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                 transition={{ delay: 0.5 }}
                 className="space-y-4 pb-8"
               >
-                <Link to="/login" onClick={onClose} className="block">
-                  <Button
-                    variant="outline"
-                    className="w-full bg-background/10 text-primary-foreground hover:bg-background/20 border-primary-foreground/20"
-                    size="lg"
-                  >
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to="/signup" onClick={onClose} className="block">
-                  <Button
-                    className="w-full bg-background text-primary hover:bg-background/90"
-                    size="lg"
-                  >
-                    Get Started
-                  </Button>
-                </Link>
+                {isAuthenticated && user ? (
+                  <>
+                    <div className="flex items-center justify-center gap-3 rounded-lg bg-background/10 px-4 py-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarFallback className="bg-background text-primary text-sm font-semibold">
+                          {userInitials}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <p className="text-sm font-medium text-primary-foreground">
+                          {user.name}
+                        </p>
+                        <p className="text-xs text-primary-foreground/70">
+                          {user.email}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      to="/dashboard"
+                      onClick={onClose}
+                      className="block"
+                    >
+                      <Button
+                        variant="outline"
+                        className="w-full bg-background/10 text-primary-foreground hover:bg-background/20 border-primary-foreground/20"
+                        size="lg"
+                      >
+                        <User className="mr-2 h-4 w-4" />
+                        Dashboard
+                      </Button>
+                    </Link>
+
+                    <Button
+                      variant="ghost"
+                      className="w-full bg-background/10 text-primary-foreground hover:bg-background/20"
+                      size="lg"
+                      onClick={() => {
+                        onLogout?.()
+                        onClose()
+                      }}
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/login" onClick={onClose} className="block">
+                      <Button
+                        variant="outline"
+                        className="w-full bg-background/10 text-primary-foreground hover:bg-background/20 border-primary-foreground/20"
+                        size="lg"
+                      >
+                        Sign In
+                      </Button>
+                    </Link>
+                    <Link to="/signup" onClick={onClose} className="block">
+                      <Button
+                        className="w-full bg-background text-primary hover:bg-background/90"
+                        size="lg"
+                      >
+                        Get Started
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </motion.div>
             </div>
           </motion.div>

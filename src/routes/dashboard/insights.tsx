@@ -1,6 +1,6 @@
 import { AdminInsightsTable } from '@/components/dashboard/admin/AdminInsightsTable'
 import { UserInsightsTable } from '@/components/dashboard/user/UserInsightsTable'
-import { useUserRole } from '@/hooks/use-user-role'
+import { useAuthStore } from '@/stores/auth.store'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard/insights')({
@@ -8,7 +8,8 @@ export const Route = createFileRoute('/dashboard/insights')({
 })
 
 function DashboardInsightsPage() {
-  const role = useUserRole()
+  const { user } = useAuthStore()
+  const role = user?.role || 'user'
 
   if (role === 'admin') {
     return <AdminInsightsTable />

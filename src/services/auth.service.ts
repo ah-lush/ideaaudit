@@ -25,13 +25,9 @@ export class AuthService {
     const { name, email, password } = data
     const normalizedEmail = normalizeEmail(email)
 
-    console.log('[AuthService] Starting signup for:', normalizedEmail)
-    console.log('[AuthService] DATABASE_URL exists:', !!process.env.DATABASE_URL)
-
     let existingUser
     try {
       existingUser = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1)
-      console.log('[AuthService] Query succeeded, existingUser:', existingUser)
     } catch (error) {
       console.error('[AuthService] Query failed with error:', error)
       throw error
@@ -119,9 +115,17 @@ export class AuthService {
 
     await db.update(verificationTokens).set({ used: true }).where(eq(verificationTokens.id, tokenRecord.id))
 
+    const tokens = await this.generateTokens(user.id, user.email, user.role)
+    const { password: _, ...userWithoutPassword } = user
+
     return {
       success: true,
       message: 'Email verified successfully! You can now login.',
+      tokens: {
+        accessToken: tokens.token,
+        refreshToken: tokens.refreshToken,
+      },
+      user: userWithoutPassword,
     }
   }
 
@@ -152,10 +156,7 @@ export class AuthService {
     }
   }
 
-  async login(
-    data: { email: string; password: string },
-    setCookie: (key: string, value: string, options: string) => void,
-  ) {
+  async login(data: { email: string; password: string }) {
     const { email, password } = data
     const normalizedEmail = normalizeEmail(email)
 
@@ -190,10 +191,7 @@ export class AuthService {
       })
     }
 
-    const accessToken = await this.generateTokens(user.id, user.email, user.role)
-
-    setCookie('access_token', accessToken.token, `Max-Age=${15 * 60}`)
-    setCookie('refresh_token', accessToken.refreshToken, `Max-Age=${7 * 24 * 60 * 60}`)
+    const tokens = await this.generateTokens(user.id, user.email, user.role)
 
     await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id))
 
@@ -202,20 +200,21 @@ export class AuthService {
     return {
       success: true,
       user: userWithoutPassword,
+      tokens: {
+        accessToken: tokens.token,
+        refreshToken: tokens.refreshToken,
+      },
       message: 'Login successful',
     }
   }
 
-  async logout(refreshToken: string | undefined, setCookie: (key: string, value: string, options: string) => void) {
+  async logout(refreshToken: string | undefined) {
     if (refreshToken) {
       await db
         .update(refreshTokens)
         .set({ revoked: true })
         .where(eq(refreshTokens.token, await hashToken(refreshToken)))
     }
-
-    setCookie('access_token', '', 'Max-Age=0')
-    setCookie('refresh_token', '', 'Max-Age=0')
 
     return {
       success: true,
