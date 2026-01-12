@@ -14,14 +14,17 @@ import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as siteRouteRouteImport } from './routes/(site)/route'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as siteIndexRouteImport } from './routes/(site)/index'
+import { Route as ResetPasswordTokenRouteImport } from './routes/reset-password.$token'
 import { Route as InsightsIdRouteImport } from './routes/insights.$id'
 import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardNotificationsRouteImport } from './routes/dashboard/notifications'
 import { Route as DashboardInsightsRouteImport } from './routes/dashboard/insights'
 import { Route as sitePricingRouteImport } from './routes/(site)/pricing'
+import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
 import { Route as authSignupRouteImport } from './routes/(auth)/signup'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
+import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const CatchallRoute = CatchallRouteImport.update({
@@ -47,6 +50,11 @@ const siteIndexRoute = siteIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => siteRouteRoute,
+} as any)
+const ResetPasswordTokenRoute = ResetPasswordTokenRouteImport.update({
+  id: '/reset-password/$token',
+  path: '/reset-password/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const InsightsIdRoute = InsightsIdRouteImport.update({
   id: '/insights/$id',
@@ -78,6 +86,11 @@ const sitePricingRoute = sitePricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => siteRouteRoute,
 } as any)
+const authVerifyEmailRoute = authVerifyEmailRouteImport.update({
+  id: '/(auth)/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const authSignupRoute = authSignupRouteImport.update({
   id: '/(auth)/signup',
   path: '/signup',
@@ -86,6 +99,11 @@ const authSignupRoute = authSignupRouteImport.update({
 const authLoginRoute = authLoginRouteImport.update({
   id: '/(auth)/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
+  id: '/(auth)/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -97,28 +115,34 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/$catchall': typeof CatchallRoute
+  '/forgot-password': typeof authForgotPasswordRoute
   '/login': typeof authLoginRoute
   '/signup': typeof authSignupRoute
+  '/verify-email': typeof authVerifyEmailRoute
   '/pricing': typeof sitePricingRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/insights/$id': typeof InsightsIdRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRoute
   '/': typeof siteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
   '/$catchall': typeof CatchallRoute
+  '/forgot-password': typeof authForgotPasswordRoute
   '/login': typeof authLoginRoute
   '/signup': typeof authSignupRoute
+  '/verify-email': typeof authVerifyEmailRoute
   '/pricing': typeof sitePricingRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/insights/$id': typeof InsightsIdRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRoute
   '/': typeof siteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -128,14 +152,17 @@ export interface FileRoutesById {
   '/(site)': typeof siteRouteRouteWithChildren
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/$catchall': typeof CatchallRoute
+  '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/login': typeof authLoginRoute
   '/(auth)/signup': typeof authSignupRoute
+  '/(auth)/verify-email': typeof authVerifyEmailRoute
   '/(site)/pricing': typeof sitePricingRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/insights/$id': typeof InsightsIdRoute
+  '/reset-password/$token': typeof ResetPasswordTokenRoute
   '/(site)/': typeof siteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -145,28 +172,34 @@ export interface FileRouteTypes {
   fullPaths:
     | '/dashboard'
     | '/$catchall'
+    | '/forgot-password'
     | '/login'
     | '/signup'
+    | '/verify-email'
     | '/pricing'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/insights/$id'
+    | '/reset-password/$token'
     | '/'
     | '/dashboard/'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$catchall'
+    | '/forgot-password'
     | '/login'
     | '/signup'
+    | '/verify-email'
     | '/pricing'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/insights/$id'
+    | '/reset-password/$token'
     | '/'
     | '/dashboard'
     | '/api/trpc/$'
@@ -175,14 +208,17 @@ export interface FileRouteTypes {
     | '/(site)'
     | '/dashboard'
     | '/$catchall'
+    | '/(auth)/forgot-password'
     | '/(auth)/login'
     | '/(auth)/signup'
+    | '/(auth)/verify-email'
     | '/(site)/pricing'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
     | '/dashboard/users'
     | '/insights/$id'
+    | '/reset-password/$token'
     | '/(site)/'
     | '/dashboard/'
     | '/api/trpc/$'
@@ -192,9 +228,12 @@ export interface RootRouteChildren {
   siteRouteRoute: typeof siteRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   CatchallRoute: typeof CatchallRoute
+  authForgotPasswordRoute: typeof authForgotPasswordRoute
   authLoginRoute: typeof authLoginRoute
   authSignupRoute: typeof authSignupRoute
+  authVerifyEmailRoute: typeof authVerifyEmailRoute
   InsightsIdRoute: typeof InsightsIdRoute
+  ResetPasswordTokenRoute: typeof ResetPasswordTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -234,6 +273,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof siteIndexRouteImport
       parentRoute: typeof siteRouteRoute
+    }
+    '/reset-password/$token': {
+      id: '/reset-password/$token'
+      path: '/reset-password/$token'
+      fullPath: '/reset-password/$token'
+      preLoaderRoute: typeof ResetPasswordTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/insights/$id': {
       id: '/insights/$id'
@@ -277,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof sitePricingRouteImport
       parentRoute: typeof siteRouteRoute
     }
+    '/(auth)/verify-email': {
+      id: '/(auth)/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof authVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(auth)/signup': {
       id: '/(auth)/signup'
       path: '/signup'
@@ -289,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof authLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/forgot-password': {
+      id: '/(auth)/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof authForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -339,9 +399,12 @@ const rootRouteChildren: RootRouteChildren = {
   siteRouteRoute: siteRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   CatchallRoute: CatchallRoute,
+  authForgotPasswordRoute: authForgotPasswordRoute,
   authLoginRoute: authLoginRoute,
   authSignupRoute: authSignupRoute,
+  authVerifyEmailRoute: authVerifyEmailRoute,
   InsightsIdRoute: InsightsIdRoute,
+  ResetPasswordTokenRoute: ResetPasswordTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

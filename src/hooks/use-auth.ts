@@ -1,37 +1,89 @@
-import { useState, useEffect } from 'react'
-import type { UserRole, AuthUser } from '@/types/auth'
+import { useTRPC } from '@/integrations/trpc/react'
+import { useAuthStore } from '@/stores/auth.store'
+import { useMutation } from '@tanstack/react-query'
 
 export function useAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const { user, isAuthenticated, setUser, clearAuth, updateUser } = useAuthStore()
+  const trpc = useTRPC()
 
-  useEffect(() => {
-    const auth = localStorage.getItem('isAuthenticated')
-    const role = localStorage.getItem('userRole') as UserRole
+  const login = useMutation(
+    trpc.auth.login.mutationOptions({
+      onSuccess: (data) => {
+        setUser(data.user)
+      },
+      onError: (error) => {
+        console.error('Login error:', error)
+      },
+    }),
+  )
 
-    if (auth === 'true') {
-      setIsAuthenticated(true)
-      setUser({
-        id: '1',
-        email: 'user@ideaaudit.com',
-        name: 'Demo User',
-        role: role || 'user',
-      })
-    }
-  }, [])
+  const signup = useMutation(
+    trpc.auth.signup.mutationOptions({
+      onError: (error) => {
+        console.error('Signup error:', error)
+      },
+    }),
+  )
 
-  const login = (role: UserRole) => {
-    localStorage.setItem('isAuthenticated', 'true')
-    localStorage.setItem('userRole', role)
-    setIsAuthenticated(true)
+  const logout = useMutation(
+    trpc.auth.logout.mutationOptions({
+      onSuccess: () => {
+        clearAuth()
+      },
+      onError: (error) => {
+        console.error('Logout error:', error)
+        clearAuth()
+      },
+    }),
+  )
+
+  const verifyEmail = useMutation(
+    trpc.auth.verifyEmail.mutationOptions({
+      onSuccess: (data) => {
+        setUser(data.user)
+      },
+      onError: (error) => {
+        console.error('Verification error:', error)
+      },
+    }),
+  )
+
+  const resendOTP = useMutation(
+    trpc.auth.resendOTP.mutationOptions({
+      onError: (error) => {
+        console.error('Resend OTP error:', error)
+      },
+    }),
+  )
+
+  const forgotPassword = useMutation(
+    trpc.auth.forgotPassword.mutationOptions({
+      onError: (error) => {
+        console.error('Forgot password error:', error)
+      },
+    }),
+  )
+
+  const resetPassword = useMutation(
+    trpc.auth.resetPassword.mutationOptions({
+      onError: (error) => {
+        console.error('Reset password error:', error)
+      },
+    }),
+  )
+
+  return {
+    user,
+    isAuthenticated,
+    login,
+    signup,
+    logout,
+    verifyEmail,
+    resendOTP,
+    forgotPassword,
+    resetPassword,
+    setUser,
+    clearAuth,
+    updateUser,
   }
-
-  const logout = () => {
-    localStorage.removeItem('isAuthenticated')
-    localStorage.removeItem('userRole')
-    setIsAuthenticated(false)
-    setUser(null)
-  }
-
-  return { isAuthenticated, user, login, logout }
 }

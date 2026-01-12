@@ -1,10 +1,9 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/hooks/use-auth'
-import { useUserRole } from '@/hooks/use-user-role'
 import { ADMIN_NAV_ITEMS, USER_NAV_ITEMS } from '@/lib/dashboard-constants'
-import { useLocation } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
 
@@ -13,10 +12,17 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { user, logout } = useAuth()
-  const role = useUserRole()
+  const { user, logout, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const role = user?.role || 'user'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      navigate({ to: '/login' })
+    }
+  }, [isAuthenticated, user, navigate])
 
   const navItems = role === 'user' ? USER_NAV_ITEMS : ADMIN_NAV_ITEMS
   const currentPath = location.pathname
@@ -31,8 +37,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }
 
   const handleLogout = () => {
-    logout()
-    window.location.href = '/login'
+    logout.mutate(undefined, {
+      onSuccess: () => {
+        window.location.href = '/login'
+      },
+    })
   }
 
   const userInitials = user?.name ? getInitials(user.name) : 'U'

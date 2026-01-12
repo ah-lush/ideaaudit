@@ -1,52 +1,50 @@
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useAuth } from '@/hooks/use-auth'
+import { useAuthStore } from '@/stores/auth.store'
+import { loginSchema } from '@/validators/auth-validator'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 import { z } from 'zod'
-
-const loginSchema = z.object({
-  email: z.string().min(1, 'Please enter a valid email address').email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
-  role: z.enum(['user', 'admin'], {
-    message: 'Please select a role',
-  }),
-  rememberMe: z.boolean().optional(),
-})
 
 type LoginFormValues = z.infer<typeof loginSchema>
 
 export function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
+  const { login } = useAuth()
+  const { user, isAuthenticated } = useAuthStore()
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate({ to: '/dashboard' })
+    }
+  }, [isAuthenticated, user, navigate])
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
       password: '',
-      role: 'user',
-      rememberMe: false,
     },
   })
 
   async function onSubmit(data: LoginFormValues) {
-    setIsLoading(true)
-    console.log('Login:', data)
-
-    // Save to localStorage for demo purposes
-    localStorage.setItem('isAuthenticated', 'true')
-    localStorage.setItem('userRole', data.role)
-
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setIsLoading(false)
-
-    // Navigate to dashboard
-    window.location.href = '/dashboard'
+    login.mutate(
+      { email: data.email, password: data.password },
+      {
+        onSuccess: (result) => {
+          toast.success(result.message)
+        },
+        onError: (error) => {
+          toast.error(error.message || 'Login failed')
+        },
+      },
+    )
   }
 
   return (
@@ -71,7 +69,12 @@ export function LoginForm() {
           name="password"
           render={(props) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Password</FormLabel>
+                <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
               <FormControl>
                 <Input type="password" placeholder="••••••••" {...props.field} />
               </FormControl>
@@ -80,45 +83,8 @@ export function LoginForm() {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="role"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Login As</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="user">User</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="rememberMe"
-          render={(props) => (
-            <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-              <FormControl>
-                <Checkbox checked={props.field.value} onCheckedChange={props.field.onChange} />
-              </FormControl>
-              <div className="space-y-1 leading-none">
-                <FormLabel>Remember me</FormLabel>
-              </div>
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-          {isLoading ? (
+        <Button type="submit" className="w-full" size="lg" disabled={login.isPending}>
+          {login.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Signing in...

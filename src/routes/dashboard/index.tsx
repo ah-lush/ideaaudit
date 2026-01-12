@@ -1,6 +1,6 @@
 import { AdminDashboardHome } from '@/components/dashboard/admin/AdminDashboardHome'
 import { UserDashboardHome } from '@/components/dashboard/user/UserDashboardHome'
-import { useUserRole } from '@/hooks/use-user-role'
+import { useAuthStore } from '@/stores/auth.store'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard/')({
@@ -8,7 +8,8 @@ export const Route = createFileRoute('/dashboard/')({
 })
 
 function DashboardIndex() {
-  const role = useUserRole()
+  const { user } = useAuthStore()
+  const role = user?.role || 'user'
 
   if (role === 'admin') {
     return <AdminDashboardHome />
