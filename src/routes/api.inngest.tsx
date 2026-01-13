@@ -1,17 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { serve } from 'inngest/remix'
-import { config } from 'dotenv'
 import { inngest } from '@/inngest/client'
 import { validateStartupIdea, cleanupOldJobs } from '@/inngest/functions/validation.function'
 
-// Load environment variables from .env file
-config()
+const isDev = process.env.NODE_ENV === 'development'
 
 // Create the Inngest serve handler for Remix/TanStack Start
 const inngestHandler = serve({
   client: inngest,
   functions: [validateStartupIdea, cleanupOldJobs],
-  signingKey: process.env.INNGEST_SIGNING_KEY,
+  // In development, signing key is not required
+  // In production, this secures communication with Inngest Cloud
+  ...(isDev ? {} : { signingKey: process.env.INNGEST_SIGNING_KEY }),
 })
 
 // Handler for TanStack Start
