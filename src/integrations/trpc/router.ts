@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import { createTRPCRouter, publicProcedure } from './init'
 import { authRouter } from './routers/auth.router'
+import { validationRouter } from './routers/validation.router'
+import { insightsRouter } from './routers/insights.router'
 
 import type { TRPCRouterRecord } from '@trpc/server'
 
@@ -25,5 +27,7 @@ const todosRouter = {
 export const trpcRouter = createTRPCRouter({
   auth: authRouter,
   todos: todosRouter,
+  validation: validationRouter,
+  insights: insightsRouter,
 })
 export type TRPCRouter = typeof trpcRouter

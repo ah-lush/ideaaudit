@@ -12,17 +12,23 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { user, logout, isAuthenticated } = useAuth()
+  const { user, logout, isAuthenticated, hasHydrated } = useAuth()
   const navigate = useNavigate()
   const role = user?.role || 'user'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
 
+  // Only check auth after store has hydrated from localStorage
   useEffect(() => {
-    if (!isAuthenticated || !user) {
+    if (hasHydrated && (!isAuthenticated || !user)) {
       navigate({ to: '/login' })
     }
-  }, [isAuthenticated, user, navigate])
+  }, [hasHydrated, isAuthenticated, user, navigate])
+
+  // Show nothing while hydrating to prevent flash
+  if (!hasHydrated) {
+    return null
+  }
 
   const navItems = role === 'user' ? USER_NAV_ITEMS : ADMIN_NAV_ITEMS
   const currentPath = location.pathname

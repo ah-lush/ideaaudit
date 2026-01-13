@@ -15,11 +15,47 @@ function getUrl() {
   return `${base}/api/trpc`
 }
 
+function getAuthToken() {
+  if (typeof window === 'undefined') return null
+  try {
+    const authStorage = localStorage.getItem('auth-storage')
+    if (authStorage) {
+      const parsed = JSON.parse(authStorage)
+      return parsed.state?.accessToken || null
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+function clearAuthAndRedirect() {
+  if (typeof window === 'undefined') return
+  localStorage.removeItem('auth-storage')
+  window.location.href = '/login'
+}
+
 export const trpcClient = createTRPCClient<TRPCRouter>({
   links: [
     httpBatchLink({
       transformer: superjson,
       url: getUrl(),
+      headers() {
+        const token = getAuthToken()
+        return {
+          authorization: token ? `Bearer ${token}` : '',
+        }
+      },
+      async fetch(url, options) {
+        const response = await fetch(url, options)
+
+        // Token expired - clear auth and redirect to login
+        if (response.status === 401 && getAuthToken()) {
+          clearAuthAndRedirect()
+        }
+
+        return response
+      },
     }),
   ],
 })

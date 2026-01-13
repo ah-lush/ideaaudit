@@ -1,37 +1,28 @@
 import { useTRPC } from '@/integrations/trpc/react'
-import { useAuthStore } from '@/stores/auth.store'
+import { useAuthStore, useAuthHydrated } from '@/stores/auth.store'
 import { useMutation } from '@tanstack/react-query'
 
 export function useAuth() {
-  const { user, isAuthenticated, setUser, clearAuth, updateUser } = useAuthStore()
+  const { user, isAuthenticated, setAuth, clearAuth, updateUser } = useAuthStore()
+  const hasHydrated = useAuthHydrated()
   const trpc = useTRPC()
 
   const login = useMutation(
     trpc.auth.login.mutationOptions({
       onSuccess: (data) => {
-        setUser(data.user)
-      },
-      onError: (error) => {
-        console.error('Login error:', error)
+        setAuth(data.user, data.accessToken)
       },
     }),
   )
 
-  const signup = useMutation(
-    trpc.auth.signup.mutationOptions({
-      onError: (error) => {
-        console.error('Signup error:', error)
-      },
-    }),
-  )
+  const signup = useMutation(trpc.auth.signup.mutationOptions({}))
 
   const logout = useMutation(
     trpc.auth.logout.mutationOptions({
       onSuccess: () => {
         clearAuth()
       },
-      onError: (error) => {
-        console.error('Logout error:', error)
+      onError: () => {
         clearAuth()
       },
     }),
@@ -40,41 +31,21 @@ export function useAuth() {
   const verifyEmail = useMutation(
     trpc.auth.verifyEmail.mutationOptions({
       onSuccess: (data) => {
-        setUser(data.user)
-      },
-      onError: (error) => {
-        console.error('Verification error:', error)
+        setAuth(data.user, data.accessToken)
       },
     }),
   )
 
-  const resendOTP = useMutation(
-    trpc.auth.resendOTP.mutationOptions({
-      onError: (error) => {
-        console.error('Resend OTP error:', error)
-      },
-    }),
-  )
+  const resendOTP = useMutation(trpc.auth.resendOTP.mutationOptions({}))
 
-  const forgotPassword = useMutation(
-    trpc.auth.forgotPassword.mutationOptions({
-      onError: (error) => {
-        console.error('Forgot password error:', error)
-      },
-    }),
-  )
+  const forgotPassword = useMutation(trpc.auth.forgotPassword.mutationOptions({}))
 
-  const resetPassword = useMutation(
-    trpc.auth.resetPassword.mutationOptions({
-      onError: (error) => {
-        console.error('Reset password error:', error)
-      },
-    }),
-  )
+  const resetPassword = useMutation(trpc.auth.resetPassword.mutationOptions({}))
 
   return {
     user,
     isAuthenticated,
+    hasHydrated,
     login,
     signup,
     logout,
@@ -82,7 +53,6 @@ export function useAuth() {
     resendOTP,
     forgotPassword,
     resetPassword,
-    setUser,
     clearAuth,
     updateUser,
   }

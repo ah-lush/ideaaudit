@@ -47,41 +47,60 @@ export function ReportTechStack({ report }: ReportTechStackProps) {
   return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2">
-        {techStack.map((category) => (
-          <motion.div variants={itemVariants} key={category.category}>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Layers className="h-5 w-5" />
-                  {category.category}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {category.recommendations.map((rec) => (
-                    <div
-                      key={rec.name}
-                      className="flex items-start gap-3 p-4 rounded-lg border border-border bg-secondary/20"
-                    >
-                      <div className="h-8 w-8 rounded bg-primary/10 flex items-center justify-center shrink-0">
-                        <Code className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <p className="font-medium">{rec.name}</p>
-                          <Badge className={getComplexityColor(rec.complexity)} variant="secondary">
-                            {rec.complexity}
-                          </Badge>
+        {techStack.map((category) => {
+          // Handle both old format (recommendations array) and new format (recommendation string)
+          const recommendations = category.recommendations ||
+            (category.recommendation ? [{
+              name: category.recommendation,
+              reason: category.justification || '',
+              complexity: 'medium' as const
+            }] : [])
+
+          return (
+            <motion.div variants={itemVariants} key={category.category}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Layers className="h-5 w-5" />
+                    {category.category}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {recommendations.map((rec, idx) => (
+                      <div
+                        key={rec.name || idx}
+                        className="flex items-start gap-3 p-4 rounded-lg border border-border bg-secondary/20"
+                      >
+                        <div className="h-8 w-8 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                          <Code className="h-4 w-4 text-primary" />
                         </div>
-                        <p className="text-sm text-muted-foreground">{rec.reason}</p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <p className="font-medium">{rec.name}</p>
+                            {rec.complexity && (
+                              <Badge className={getComplexityColor(rec.complexity)} variant="secondary">
+                                {rec.complexity}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">{rec.reason}</p>
+                          {category.alternatives && category.alternatives.length > 0 && (
+                            <div className="mt-2">
+                              <p className="text-xs text-muted-foreground">
+                                Alternatives: {category.alternatives.join(', ')}
+                              </p>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )
+        })}
       </div>
 
       <motion.div variants={itemVariants}>

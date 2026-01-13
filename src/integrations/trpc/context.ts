@@ -6,15 +6,26 @@ import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch'
 import { eq } from 'drizzle-orm'
 
 export async function createContext(opts: FetchCreateContextFnOptions) {
-  const cookieHeader = opts.req.headers.get('cookie') || ''
-  const cookies = Object.fromEntries(
-    cookieHeader.split('; ').map((c) => {
-      const [key, ...v] = c.split('=')
-      return [key, v.join('=')]
-    }),
-  )
+  // Try to get token from Authorization header first
+  const authHeader = opts.req.headers.get('authorization') || ''
+  let accessToken: string | null = null
 
-  const accessToken = cookies.access_token
+  if (authHeader.startsWith('Bearer ')) {
+    accessToken = authHeader.substring(7)
+  }
+
+  // Fallback to cookies if no Authorization header
+  if (!accessToken) {
+    const cookieHeader = opts.req.headers.get('cookie') || ''
+    const cookies = Object.fromEntries(
+      cookieHeader.split('; ').map((c) => {
+        const [key, ...v] = c.split('=')
+        return [key, v.join('=')]
+      }),
+    )
+    accessToken = cookies.access_token
+  }
+
   let user: AuthUser | null = null
 
   if (accessToken) {
