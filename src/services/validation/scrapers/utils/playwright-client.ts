@@ -1,7 +1,32 @@
-import { chromium, type Browser, type Page, type BrowserContext } from 'playwright'
+import type { Browser, Page, BrowserContext } from 'playwright'
+
+// Check if we're running on Vercel (serverless) - Playwright can't run there
+const isServerless = process.env.VERCEL === '1' || process.env.AWS_LAMBDA_FUNCTION_NAME
 
 // Singleton browser instance for reuse
 let browserInstance: Browser | null = null
+let playwrightAvailable: boolean | null = null
+
+/**
+ * Check if Playwright is available (has browser binaries installed)
+ * Exported so scrapers can check before attempting to scrape
+ */
+export async function isPlaywrightAvailable(): Promise<boolean> {
+  if (isServerless) return false
+  if (playwrightAvailable !== null) return playwrightAvailable
+
+  try {
+    const { chromium } = await import('playwright')
+    // Try to get executable path - this will throw if not installed
+    const executablePath = chromium.executablePath()
+    const fs = await import('fs')
+    playwrightAvailable = fs.existsSync(executablePath)
+    return playwrightAvailable
+  } catch {
+    playwrightAvailable = false
+    return false
+  }
+}
 
 export interface ScrapedContent {
   url: string
@@ -25,9 +50,16 @@ export interface ScrapeOptions {
 
 /**
  * Get or create browser instance
+ * Returns null if Playwright is not available (serverless environment)
  */
-async function getBrowser(): Promise<Browser> {
+async function getBrowser(): Promise<Browser | null> {
+  // Check if Playwright is available
+  if (!(await isPlaywrightAvailable())) {
+    return null
+  }
+
   if (!browserInstance || !browserInstance.isConnected()) {
+    const { chromium } = await import('playwright')
     browserInstance = await chromium.launch({
       headless: true,
       args: [
@@ -222,12 +254,18 @@ async function autoScroll(page: Page): Promise<void> {
 
 /**
  * Scrape a single URL
+ * Returns null if Playwright is not available (serverless) or scraping fails
  */
 export async function scrapeUrl(
   url: string,
   options?: ScrapeOptions
 ): Promise<ScrapedContent | null> {
   const browser = await getBrowser()
+  if (!browser) {
+    console.log(`[Scraper] Playwright not available, skipping scrape for: ${url}`)
+    return null
+  }
+
   const context = await createContext(browser)
   const page = await context.newPage()
 
@@ -295,12 +333,18 @@ export async function scrapeUrls(
 
 /**
  * Perform Google search and return result URLs
+ * Returns empty array if Playwright is not available (serverless)
  */
 export async function googleSearch(
   query: string,
   options?: { maxResults?: number; timeout?: number }
 ): Promise<string[]> {
   const browser = await getBrowser()
+  if (!browser) {
+    console.log(`[Scraper] Playwright not available, skipping Google search for: ${query}`)
+    return []
+  }
+
   const context = await createContext(browser)
   const page = await context.newPage()
 
