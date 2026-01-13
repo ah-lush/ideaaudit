@@ -41,15 +41,8 @@ export const authRouter = createTRPCRouter({
       return authService.login(input)
     }),
 
-  logout: publicProcedure.mutation(async ({ ctx }) => {
-    const cookieHeader = ctx.req.headers.get('cookie') || ''
-    const cookies: Record<string, string> = {}
-    cookieHeader.split('; ').forEach((c) => {
-      const [key, ...v] = c.split('=')
-      if (key) cookies[key] = v.join('=')
-    })
-
-    return authService.logout(cookies.refresh_token)
+  logout: publicProcedure.mutation(async () => {
+    return authService.logout()
   }),
 
   me: protectedProcedure.query(({ ctx }) => {

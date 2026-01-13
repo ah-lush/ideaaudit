@@ -1,5 +1,5 @@
 import { AdminInsightsTable } from '@/components/dashboard/admin/AdminInsightsTable'
-import { UserInsightsTable } from '@/components/dashboard/user/UserInsightsTable'
+import { DashboardTabs } from '@/components/dashboard/user/DashboardTabs'
 import { useAuthStore } from '@/stores/auth.store'
 import { createFileRoute } from '@tanstack/react-router'
 
@@ -15,5 +15,5 @@ function DashboardInsightsPage() {
     return <AdminInsightsTable />
   }
 
-  return <UserInsightsTable />
+  return <DashboardTabs />
 }

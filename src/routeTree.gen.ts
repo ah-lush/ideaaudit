@@ -20,11 +20,13 @@ import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardNotificationsRouteImport } from './routes/dashboard/notifications'
 import { Route as DashboardInsightsRouteImport } from './routes/dashboard/insights'
+import { Route as ApiInngestRouteImport } from './routes/api.inngest'
 import { Route as sitePricingRouteImport } from './routes/(site)/pricing'
 import { Route as authVerifyEmailRouteImport } from './routes/(auth)/verify-email'
 import { Route as authSignupRouteImport } from './routes/(auth)/signup'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
+import { Route as ApiValidationProgressJobIdRouteImport } from './routes/api.validation-progress.$jobId'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const CatchallRoute = CatchallRouteImport.update({
@@ -81,6 +83,11 @@ const DashboardInsightsRoute = DashboardInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const ApiInngestRoute = ApiInngestRouteImport.update({
+  id: '/api/inngest',
+  path: '/api/inngest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const sitePricingRoute = sitePricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -106,6 +113,12 @@ const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiValidationProgressJobIdRoute =
+  ApiValidationProgressJobIdRouteImport.update({
+    id: '/api/validation-progress/$jobId',
+    path: '/api/validation-progress/$jobId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -120,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof authSignupRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/pricing': typeof sitePricingRoute
+  '/api/inngest': typeof ApiInngestRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
@@ -129,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/': typeof siteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/validation-progress/$jobId': typeof ApiValidationProgressJobIdRoute
 }
 export interface FileRoutesByTo {
   '/$catchall': typeof CatchallRoute
@@ -137,6 +152,7 @@ export interface FileRoutesByTo {
   '/signup': typeof authSignupRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/pricing': typeof sitePricingRoute
+  '/api/inngest': typeof ApiInngestRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
@@ -146,6 +162,7 @@ export interface FileRoutesByTo {
   '/': typeof siteIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/validation-progress/$jobId': typeof ApiValidationProgressJobIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -157,6 +174,7 @@ export interface FileRoutesById {
   '/(auth)/signup': typeof authSignupRoute
   '/(auth)/verify-email': typeof authVerifyEmailRoute
   '/(site)/pricing': typeof sitePricingRoute
+  '/api/inngest': typeof ApiInngestRoute
   '/dashboard/insights': typeof DashboardInsightsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
@@ -166,6 +184,7 @@ export interface FileRoutesById {
   '/(site)/': typeof siteIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/validation-progress/$jobId': typeof ApiValidationProgressJobIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +196,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/verify-email'
     | '/pricing'
+    | '/api/inngest'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
@@ -186,6 +206,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard/'
     | '/api/trpc/$'
+    | '/api/validation-progress/$jobId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$catchall'
@@ -194,6 +215,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/verify-email'
     | '/pricing'
+    | '/api/inngest'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
@@ -203,6 +225,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/api/trpc/$'
+    | '/api/validation-progress/$jobId'
   id:
     | '__root__'
     | '/(site)'
@@ -213,6 +236,7 @@ export interface FileRouteTypes {
     | '/(auth)/signup'
     | '/(auth)/verify-email'
     | '/(site)/pricing'
+    | '/api/inngest'
     | '/dashboard/insights'
     | '/dashboard/notifications'
     | '/dashboard/settings'
@@ -222,6 +246,7 @@ export interface FileRouteTypes {
     | '/(site)/'
     | '/dashboard/'
     | '/api/trpc/$'
+    | '/api/validation-progress/$jobId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -232,9 +257,11 @@ export interface RootRouteChildren {
   authLoginRoute: typeof authLoginRoute
   authSignupRoute: typeof authSignupRoute
   authVerifyEmailRoute: typeof authVerifyEmailRoute
+  ApiInngestRoute: typeof ApiInngestRoute
   InsightsIdRoute: typeof InsightsIdRoute
   ResetPasswordTokenRoute: typeof ResetPasswordTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiValidationProgressJobIdRoute: typeof ApiValidationProgressJobIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -316,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardInsightsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/api/inngest': {
+      id: '/api/inngest'
+      path: '/api/inngest'
+      fullPath: '/api/inngest'
+      preLoaderRoute: typeof ApiInngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(site)/pricing': {
       id: '/(site)/pricing'
       path: '/pricing'
@@ -349,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof authForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/validation-progress/$jobId': {
+      id: '/api/validation-progress/$jobId'
+      path: '/api/validation-progress/$jobId'
+      fullPath: '/api/validation-progress/$jobId'
+      preLoaderRoute: typeof ApiValidationProgressJobIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -403,9 +444,11 @@ const rootRouteChildren: RootRouteChildren = {
   authLoginRoute: authLoginRoute,
   authSignupRoute: authSignupRoute,
   authVerifyEmailRoute: authVerifyEmailRoute,
+  ApiInngestRoute: ApiInngestRoute,
   InsightsIdRoute: InsightsIdRoute,
   ResetPasswordTokenRoute: ResetPasswordTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiValidationProgressJobIdRoute: ApiValidationProgressJobIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

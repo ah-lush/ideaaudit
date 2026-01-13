@@ -17,8 +17,7 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 }
 
 const JWT_SECRET = process.env.JWT_SECRET ?? 'fallback-secret-change-in-production'
-const JWT_ACCESS_EXPIRY = process.env.JWT_ACCESS_EXPIRY ?? '15m'
-const JWT_REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY ?? '7d'
+const JWT_ACCESS_EXPIRY = '7d' // 7 days - simple auth, no refresh needed
 
 export async function generateAccessToken(payload: JWTPayload): Promise<string> {
   return jwt.sign(payload, JWT_SECRET, {
@@ -26,26 +25,11 @@ export async function generateAccessToken(payload: JWTPayload): Promise<string> 
   } as jwt.SignOptions)
 }
 
-export async function generateRefreshToken(payload: JWTPayload): Promise<string> {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_REFRESH_EXPIRY,
-  } as jwt.SignOptions)
-}
-
 export async function verifyAccessToken(token: string): Promise<JWTPayload | null> {
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload
     return decoded
-  } catch (error) {
-    return null
-  }
-}
-
-export async function verifyRefreshToken(token: string): Promise<JWTPayload | null> {
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload
-    return decoded
-  } catch (error) {
+  } catch {
     return null
   }
 }

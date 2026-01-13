@@ -3,18 +3,33 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { DUMMY_INSIGHTS } from '@/data/insights'
 import { TABLE_ANIMATION_VARIANTS } from '@/lib/constants'
 import type { Insight } from '@/types/insight'
 import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowRight, Filter, MoreHorizontal } from 'lucide-react'
-import { useMemo } from 'react'
+import { ArrowRight, Filter, MoreHorizontal, Loader2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { DataTable } from '../shared/DataTable'
 import { StatusBadge } from '../shared/StatusBadge'
+import { useTRPC } from '@/integrations/trpc/react'
+import { useQuery } from '@tanstack/react-query'
 
 export function AdminInsightsTable() {
+  const trpc = useTRPC()
+  const [statusFilter, setStatusFilter] = useState<'all'>('all')
+
+  // Fetch all insights (admin view)
+  const { data: insightsData, isLoading } = useQuery(
+    trpc.insights.adminGetAll.queryOptions({
+      limit: 50,
+      offset: 0,
+    })
+  )
+
+  const allInsights = useMemo(() => {
+    return insightsData?.items || []
+  }, [insightsData])
   const columns = useMemo<ColumnDef<Insight, unknown>[]>(
     () => [
       {
@@ -136,28 +151,39 @@ export function AdminInsightsTable() {
       >
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium text-muted-foreground">Status:</span>
-          <Select defaultValue="all">
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}>
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Select status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="analyzing">Analyzing</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button variant="ghost" size="sm" className="gap-2" onClick={() => setStatusFilter('all')}>
           <Filter className="h-4 w-4" />
           Reset Filter
         </Button>
       </motion.div>
 
       <motion.div variants={TABLE_ANIMATION_VARIANTS.item}>
-        <DataTable columns={columns} data={DUMMY_INSIGHTS} pageSize={20} />
+        {isLoading ? (
+          <div className="rounded-xl border border-border bg-card p-12">
+            <div className="flex flex-col items-center justify-center text-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <p className="text-muted-foreground">Loading insights...</p>
+            </div>
+          </div>
+        ) : allInsights.length > 0 ? (
+          <DataTable columns={columns} data={allInsights} pageSize={20} />
+        ) : (
+          <div className="rounded-xl border border-border bg-card p-12">
+            <div className="text-center space-y-4">
+              <p className="text-muted-foreground">No insights found.</p>
+            </div>
+          </div>
+        )}
       </motion.div>
     </motion.div>
   )

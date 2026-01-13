@@ -44,7 +44,9 @@ export function ReportCompetition({ report }: ReportCompetitionProps) {
                     </div>
                     <div>
                       <CardTitle className="text-base">{competitor.name}</CardTitle>
-                      <p className="text-xs text-muted-foreground mt-0.5">{competitor.marketShare} market share</p>
+                      {competitor.marketShare && (
+                        <p className="text-xs text-muted-foreground mt-0.5">{competitor.marketShare} market share</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -52,35 +54,39 @@ export function ReportCompetition({ report }: ReportCompetitionProps) {
               <CardContent className="flex-1 space-y-4">
                 <p className="text-sm text-muted-foreground">{competitor.description}</p>
 
-                <div>
-                  <p className="text-xs font-medium text-green-600 dark:text-green-400 mb-2 flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Strengths
-                  </p>
-                  <ul className="space-y-1">
-                    {competitor.strengths.map((strength, i) => (
-                      <li key={i} className="text-xs flex items-start gap-2">
-                        <span className="text-green-600 dark:text-green-400 mt-0.5">✓</span>
-                        <span className="text-muted-foreground">{strength}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {competitor.strengths && competitor.strengths.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-green-600 dark:text-green-400 mb-2 flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Strengths
+                    </p>
+                    <ul className="space-y-1">
+                      {competitor.strengths.map((strength, i) => (
+                        <li key={i} className="text-xs flex items-start gap-2">
+                          <span className="text-green-600 dark:text-green-400 mt-0.5">✓</span>
+                          <span className="text-muted-foreground">{strength}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-                <div>
-                  <p className="text-xs font-medium text-red-600 dark:text-red-400 mb-2 flex items-center gap-1">
-                    <XCircle className="h-3 w-3" />
-                    Weaknesses
-                  </p>
-                  <ul className="space-y-1">
-                    {competitor.weaknesses.map((weakness, i) => (
-                      <li key={i} className="text-xs flex items-start gap-2">
-                        <span className="text-red-600 dark:text-red-400 mt-0.5">✗</span>
-                        <span className="text-muted-foreground">{weakness}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {competitor.weaknesses && competitor.weaknesses.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-red-600 dark:text-red-400 mb-2 flex items-center gap-1">
+                      <XCircle className="h-3 w-3" />
+                      Weaknesses
+                    </p>
+                    <ul className="space-y-1">
+                      {competitor.weaknesses.map((weakness, i) => (
+                        <li key={i} className="text-xs flex items-start gap-2">
+                          <span className="text-red-600 dark:text-red-400 mt-0.5">✗</span>
+                          <span className="text-muted-foreground">{weakness}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </motion.div>

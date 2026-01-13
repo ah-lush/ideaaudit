@@ -4,11 +4,14 @@ import { devtools, persist } from 'zustand/middleware'
 
 interface AuthState {
   user: AuthUser | null
+  accessToken: string | null
   isAuthenticated: boolean
+  _hasHydrated: boolean
 
-  setUser: (user: AuthUser | null) => void
+  setAuth: (user: AuthUser, accessToken: string) => void
   clearAuth: () => void
   updateUser: (data: Partial<AuthUser>) => void
+  setHasHydrated: (state: boolean) => void
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -16,17 +19,21 @@ export const useAuthStore = create<AuthState>()(
     persist(
       (set) => ({
         user: null,
+        accessToken: null,
         isAuthenticated: false,
+        _hasHydrated: false,
 
-        setUser: (user) =>
+        setAuth: (user, accessToken) =>
           set({
             user,
-            isAuthenticated: !!user,
+            accessToken,
+            isAuthenticated: true,
           }),
 
         clearAuth: () =>
           set({
             user: null,
+            accessToken: null,
             isAuthenticated: false,
           }),
 
@@ -34,14 +41,27 @@ export const useAuthStore = create<AuthState>()(
           set((state) => ({
             user: state.user ? { ...state.user, ...data } : null,
           })),
+
+        setHasHydrated: (state) =>
+          set({
+            _hasHydrated: state,
+          }),
       }),
       {
         name: 'auth-storage',
         partialize: (state) => ({
           user: state.user,
+          accessToken: state.accessToken,
           isAuthenticated: state.isAuthenticated,
         }),
+        onRehydrateStorage: () => (state) => {
+          state?.setHasHydrated(true)
+        },
       },
     ),
   ),
 )
+
+export function useAuthHydrated() {
+  return useAuthStore((state) => state._hasHydrated)
+}

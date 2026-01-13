@@ -1,11 +1,9 @@
 import { db } from '@/db'
-import { refreshTokens, users, verificationTokens } from '@/db/schema'
+import { users, verificationTokens } from '@/db/schema'
 import {
   generateAccessToken,
   generateOTP,
   generateOTPExpiry,
-  generateRefreshToken,
-  generateRefreshTokenExpiry,
   hashOTP,
   hashPassword,
   hashToken,
@@ -25,15 +23,9 @@ export class AuthService {
     const { name, email, password } = data
     const normalizedEmail = normalizeEmail(email)
 
-    let existingUser
-    try {
-      existingUser = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1)
-    } catch (error) {
-      console.error('[AuthService] Query failed with error:', error)
-      throw error
-    }
+    const [existingUser] = await db.select().from(users).where(eq(users.email, normalizedEmail)).limit(1)
 
-    if (existingUser.length > 0) {
+    if (existingUser) {
       throw new TRPCError({
         code: 'CONFLICT',
         message: 'An account with this email already exists',
@@ -112,19 +104,15 @@ export class AuthService {
     }
 
     await db.update(users).set({ isEmailVerified: true }).where(eq(users.id, user.id))
-
     await db.update(verificationTokens).set({ used: true }).where(eq(verificationTokens.id, tokenRecord.id))
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role)
+    const accessToken = await this.generateToken(user.id, user.email, user.role)
     const { password: _, ...userWithoutPassword } = user
 
     return {
       success: true,
-      message: 'Email verified successfully! You can now login.',
-      tokens: {
-        accessToken: tokens.token,
-        refreshToken: tokens.refreshToken,
-      },
+      message: 'Email verified successfully!',
+      accessToken,
       user: userWithoutPassword,
     }
   }
@@ -191,7 +179,7 @@ export class AuthService {
       })
     }
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role)
+    const accessToken = await this.generateToken(user.id, user.email, user.role)
 
     await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id))
 
@@ -200,22 +188,13 @@ export class AuthService {
     return {
       success: true,
       user: userWithoutPassword,
-      tokens: {
-        accessToken: tokens.token,
-        refreshToken: tokens.refreshToken,
-      },
+      accessToken,
       message: 'Login successful',
     }
   }
 
-  async logout(refreshToken: string | undefined) {
-    if (refreshToken) {
-      await db
-        .update(refreshTokens)
-        .set({ revoked: true })
-        .where(eq(refreshTokens.token, await hashToken(refreshToken)))
-    }
-
+  async logout() {
+    // Simple logout - client just clears the token
     return {
       success: true,
       message: 'Logged out successfully',
@@ -257,7 +236,6 @@ export class AuthService {
 
     const hashedPassword = await hashPassword(newPassword)
     await db.update(users).set({ password: hashedPassword }).where(eq(users.id, userId))
-    await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.userId, userId))
 
     return {
       success: true,
@@ -278,13 +256,13 @@ export class AuthService {
     }
 
     const resetToken = await generateOTP(32)
-    const hashedToken = await hashToken(resetToken)
+    const hashedResetToken = await hashToken(resetToken)
     const expiresAt = generateOTPExpiry(60)
 
     await db.insert(verificationTokens).values({
       userId: user.id,
       type: 'password_reset',
-      token: hashedToken,
+      token: hashedResetToken,
       expiresAt,
     })
 
@@ -335,7 +313,6 @@ export class AuthService {
 
     await db.update(users).set({ password: hashedPassword }).where(eq(users.id, tokenRecord.userId))
     await db.update(verificationTokens).set({ used: true }).where(eq(verificationTokens.id, tokenRecord.id))
-    await db.update(refreshTokens).set({ revoked: true }).where(eq(refreshTokens.userId, tokenRecord.userId))
 
     return {
       success: true,
@@ -354,6 +331,7 @@ export class AuthService {
       token: hashedOTP,
       expiresAt,
     })
+
     try {
       await emailService.sendVerificationEmail(email, name, otp)
     } catch (error) {
@@ -361,28 +339,13 @@ export class AuthService {
     }
   }
 
-  private async generateTokens(userId: string, email: string, role: string) {
+  private async generateToken(userId: string, email: string, role: string): Promise<string> {
     const payload: JWTPayload = {
       userId,
       email,
       role: role as 'user' | 'admin',
     }
-
-    const accessToken = await generateAccessToken(payload)
-    const refreshToken = await generateRefreshToken(payload)
-    const hashedRefreshToken = await hashToken(refreshToken)
-    const refreshExpiry = generateRefreshTokenExpiry(7)
-
-    await db.insert(refreshTokens).values({
-      userId,
-      token: hashedRefreshToken,
-      expiresAt: refreshExpiry,
-    })
-
-    return {
-      token: accessToken,
-      refreshToken,
-    }
+    return generateAccessToken(payload)
   }
 }
 
