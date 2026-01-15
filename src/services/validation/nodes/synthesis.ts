@@ -57,6 +57,14 @@ export async function synthesisNode(
         roadmap: finalReport.roadmap,
         techStack: finalReport.techStack,
         risks: finalReport.risks,
+        // New sections
+        targetAudience: finalReport.targetAudience,
+        swotAnalysis: finalReport.swotAnalysis,
+        businessModel: finalReport.businessModel,
+        goToMarketStrategy: finalReport.goToMarketStrategy,
+        financialProjections: finalReport.financialProjections,
+        successMetrics: finalReport.successMetrics,
+        fundingStrategy: finalReport.fundingStrategy,
       },
       overallScore,
     })
@@ -66,9 +74,14 @@ export async function synthesisNode(
 }
 
 function calculateOverallScore(report: InsightReport): number {
+  // Handle competition which can be array or object
+  const competitors = Array.isArray(report.competition)
+    ? report.competition
+    : (report.competition as any)?.competitors || []
+
   const scores = [
     report.marketAnalysis?.viabilityScore || 70,
-    report.competition?.reduce((acc: number, comp: any) => acc + (comp.competitiveAdvantage || 70), 0) / (report.competition?.length || 1) || 70,
+    competitors.reduce((acc: number, comp: any) => acc + (comp.competitiveAdvantage || 70), 0) / (competitors.length || 1) || 70,
     report.techStack?.reduce((acc: number, tech: any) => acc + (tech.feasibility || 70), 0) / (report.techStack?.length || 1) || 70,
     report.risks?.reduce((acc: number, risk: any) => acc + (100 - (risk.severity || 30)), 0) / (report.risks?.length || 1) || 70,
   ]
