@@ -18,6 +18,12 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
   ],
+  ssr: {
+    external: ['playwright-core', 'playwright'],
+  },
+  optimizeDeps: {
+    exclude: ['playwright-core', 'playwright'],
+  },
 })
 
 export default config

@@ -1,17 +1,15 @@
-import { StateGraph, END, START, Annotation } from '@langchain/langgraph'
-import type { ValidationState } from './state-schema'
-import { orchestratorNode } from './nodes/orchestrator'
-import { marketResearchNode } from './nodes/market-research'
+import { Annotation, END, START, StateGraph } from '@langchain/langgraph'
 import { competitionNode } from './nodes/competition'
-import { techStackNode } from './nodes/tech-stack'
+import { marketResearchNode } from './nodes/market-research'
+import { orchestratorNode } from './nodes/orchestrator'
 import { riskAssessmentNode } from './nodes/risk-assessment'
 import { roadmapNode } from './nodes/roadmap'
 import { synthesisNode } from './nodes/synthesis'
+import { techStackNode } from './nodes/tech-stack'
+import type { ValidationState } from './state-schema'
 
-// Error type for state
 type ValidationError = { node: string; error: string; timestamp: Date }
 
-// Define state annotation for LangGraph v1.0+
 const ValidationStateAnnotation = Annotation.Root({
   projectName: Annotation<string>({ reducer: (_, b) => b, default: () => '' }),
   description: Annotation<string>({ reducer: (_, b) => b, default: () => '' }),
@@ -35,7 +33,6 @@ const ValidationStateAnnotation = Annotation.Root({
 
 export function createValidationGraph() {
   const workflow = new StateGraph(ValidationStateAnnotation)
-    // Add nodes
     .addNode('orchestrator', orchestratorNode)
     .addNode('market_research', marketResearchNode)
     .addNode('competition', competitionNode)
@@ -43,7 +40,6 @@ export function createValidationGraph() {
     .addNode('risk_assessment', riskAssessmentNode)
     .addNode('roadmap', roadmapNode)
     .addNode('synthesis', synthesisNode)
-    // Define execution flow
     .addEdge(START, 'orchestrator')
     .addEdge('orchestrator', 'market_research')
     .addEdge('market_research', 'competition')
@@ -56,14 +52,12 @@ export function createValidationGraph() {
   return workflow.compile()
 }
 
-// Progress callback type
 export type ProgressCallback = (progress: number, stage: string) => Promise<void>
 
-// Helper to run the workflow with a timeout and progress tracking
 export async function runValidationWorkflow(
   initialState: ValidationState,
-  timeoutMs: number = 600000, // 10 minutes default
-  onProgress?: ProgressCallback
+  timeoutMs: number = 600000,
+  onProgress?: ProgressCallback,
 ): Promise<ValidationState> {
   const graph = createValidationGraph()
 
@@ -72,20 +66,17 @@ export async function runValidationWorkflow(
   })
 
   try {
-    // Stream the workflow to track progress
     let finalState: ValidationState = initialState
 
     const streamPromise = (async () => {
       const stream = await graph.stream(initialState)
 
       for await (const output of stream) {
-        // Get the latest state from the output
         const nodeOutputs = Object.values(output)
         if (nodeOutputs.length > 0) {
           const latestState = nodeOutputs[0] as ValidationState
           finalState = { ...finalState, ...latestState }
 
-          // Call progress callback if provided
           if (onProgress && latestState.progress !== undefined && latestState.currentStage) {
             await onProgress(latestState.progress, latestState.currentStage)
           }
@@ -95,10 +86,7 @@ export async function runValidationWorkflow(
       return finalState
     })()
 
-    const result = await Promise.race([
-      streamPromise,
-      timeoutPromise,
-    ])
+    const result = await Promise.race([streamPromise, timeoutPromise])
 
     return result
   } catch (error) {

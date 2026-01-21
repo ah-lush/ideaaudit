@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// Scraped data schemas
 export const scrapedIndustryReportSchema = z.object({
   source: z.string(),
   url: z.string(),
@@ -51,55 +50,73 @@ export const ValidationStateSchema = z.object({
   currentStage: z.string().default('initializing'),
 
   // Scraped data (populated by nodes)
-  marketData: z.object({
-    industryReports: z.array(scrapedIndustryReportSchema).default([]),
-    marketSize: marketSizeSchema.optional(),
-    trends: z.array(z.string()).default([]),
-    keyMarkets: z.array(z.string()).default([]),
-  }).optional(),
+  marketData: z
+    .object({
+      industryReports: z.array(scrapedIndustryReportSchema).default([]),
+      marketSize: marketSizeSchema.optional(),
+      trends: z.array(z.string()).default([]),
+      keyMarkets: z.array(z.string()).default([]),
+    })
+    .optional(),
 
-  competitorData: z.object({
-    competitors: z.array(competitorDataSchema).default([]),
-    competitiveAnalysis: z.array(z.any()).optional(),
-  }).optional(),
+  competitorData: z
+    .object({
+      competitors: z.array(competitorDataSchema).default([]),
+      competitiveAnalysis: z.array(z.any()).optional(),
+    })
+    .optional(),
 
-  techStackData: z.object({
-    similarProjects: z.array(z.any()).default([]),
-    recommendations: z.array(z.any()).optional(),
-  }).optional(),
+  techStackData: z
+    .object({
+      similarProjects: z.array(z.any()).default([]),
+      recommendations: z.array(z.any()).optional(),
+    })
+    .optional(),
 
-  riskData: z.object({
-    risks: z.array(z.any()).optional(),
-  }).optional(),
+  riskData: z
+    .object({
+      risks: z.array(z.any()).optional(),
+    })
+    .optional(),
 
-  roadmapData: z.object({
-    phases: z.array(z.any()).optional(),
-  }).optional(),
+  roadmapData: z
+    .object({
+      phases: z.array(z.any()).optional(),
+    })
+    .optional(),
 
   // Final report
-  finalReport: z.object({
-    executiveSummary: z.string().optional(),
-    marketAnalysis: z.any().optional(),
-    competition: z.array(z.any()).optional(),
-    roadmap: z.array(z.any()).optional(),
-    techStack: z.array(z.any()).optional(),
-    risks: z.array(z.any()).optional(),
-  }).optional(),
+  finalReport: z
+    .object({
+      executiveSummary: z.string().optional(),
+      marketAnalysis: z.any().optional(),
+      competition: z.array(z.any()).optional(),
+      roadmap: z.array(z.any()).optional(),
+      techStack: z.array(z.any()).optional(),
+      risks: z.array(z.any()).optional(),
+    })
+    .optional(),
 
   // Missing fields used by orchestrator and synthesis
   researchQueries: z.array(z.string()).optional(),
-  scrapingStrategy: z.object({
-    sources: z.array(z.string()),
-    priority: z.enum(['high', 'medium', 'low']),
-  }).optional(),
+  scrapingStrategy: z
+    .object({
+      sources: z.array(z.string()),
+      priority: z.enum(['high', 'medium', 'low']),
+    })
+    .optional(),
   overallScore: z.number().min(0).max(100).optional(),
 
   // Error tracking
-  errors: z.array(z.object({
-    node: z.string(),
-    error: z.string(),
-    timestamp: z.date(),
-  })).default([]),
+  errors: z
+    .array(
+      z.object({
+        node: z.string(),
+        error: z.string(),
+        timestamp: z.date(),
+      }),
+    )
+    .default([]),
 })
 
 export type ValidationState = z.infer<typeof ValidationStateSchema>
@@ -130,7 +147,7 @@ export function createInitialState(input: {
 export function updateProgress(
   state: ValidationState,
   stage: ProgressStage,
-  additionalData?: Partial<ValidationState>
+  additionalData?: Partial<ValidationState>,
 ): ValidationState {
   return {
     ...state,
@@ -141,11 +158,7 @@ export function updateProgress(
 }
 
 // Helper to add error
-export function addError(
-  state: ValidationState,
-  node: string,
-  error: string
-): ValidationState {
+export function addError(state: ValidationState, node: string, error: string): ValidationState {
   return {
     ...state,
     errors: [
