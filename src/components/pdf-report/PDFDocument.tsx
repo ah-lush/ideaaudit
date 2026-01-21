@@ -1,9 +1,30 @@
 import { Document, Page, View, Text } from '@react-pdf/renderer'
-import type { Insight } from '@/types/insight'
+import type { Insight, Competition } from '@/types/insight'
 import { CoverPage } from './CoverPage'
 import { PDFFooter } from './shared/PDFFooter'
 import { PDFHeader } from './shared/PDFHeader'
 import { PDFStyles } from './shared/PDFStyles'
+
+// Helper function to get executive summary text
+function getExecutiveSummaryText(summary: string | { overview: string } | undefined): string {
+  if (!summary) return 'No executive summary available.'
+  if (typeof summary === 'string') return summary
+  return summary.overview || 'No executive summary available.'
+}
+
+// Helper function to get market metric value
+function getMarketMetricValue(metric: string | { value: string } | undefined): string {
+  if (!metric) return 'N/A'
+  if (typeof metric === 'string') return metric
+  return metric.value || 'N/A'
+}
+
+// Helper function to get competitors array
+function getCompetitorsArray(competition: Competition[] | { competitors: Competition[] } | undefined): Competition[] {
+  if (!competition) return []
+  if (Array.isArray(competition)) return competition
+  return competition.competitors || []
+}
 
 interface ValidationReportPDFProps {
   insight: Insight
@@ -11,6 +32,7 @@ interface ValidationReportPDFProps {
 
 export function ValidationReportPDF({ insight }: ValidationReportPDFProps) {
   const report = insight.report
+  const competitors = getCompetitorsArray(report?.competition)
 
   return (
     <Document
@@ -28,7 +50,7 @@ export function ValidationReportPDF({ insight }: ValidationReportPDFProps) {
         <View style={PDFStyles.section}>
           <Text style={PDFStyles.sectionTitle}>Executive Summary</Text>
           {report?.executiveSummary && (
-            <Text style={PDFStyles.text}>{report.executiveSummary}</Text>
+            <Text style={PDFStyles.text}>{getExecutiveSummaryText(report.executiveSummary)}</Text>
           )}
         </View>
         <PDFFooter pageNumber={2} totalPages={8} />
@@ -43,7 +65,7 @@ export function ValidationReportPDF({ insight }: ValidationReportPDFProps) {
             <View style={PDFStyles.metricCard}>
               <Text style={PDFStyles.metricLabel}>Total Addressable Market (TAM)</Text>
               <Text style={PDFStyles.metricValue}>
-                {report.marketAnalysis.marketSize.tam || 'N/A'}
+                {getMarketMetricValue(report.marketAnalysis.marketSize.tam)}
               </Text>
             </View>
           )}
@@ -64,8 +86,8 @@ export function ValidationReportPDF({ insight }: ValidationReportPDFProps) {
         <PDFHeader title="Competitive Analysis" />
         <View style={PDFStyles.section}>
           <Text style={PDFStyles.sectionTitle}>Competitive Landscape</Text>
-          {report?.competition && report.competition.length > 0 ? (
-            report.competition.map((competitor: any, i: number) => (
+          {competitors.length > 0 ? (
+            competitors.map((competitor, i: number) => (
               <View key={i} style={PDFStyles.metricCard}>
                 <Text style={PDFStyles.subsectionTitle}>{competitor.name}</Text>
                 <Text style={PDFStyles.text}>{competitor.description}</Text>

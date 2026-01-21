@@ -3,16 +3,10 @@ import { z } from 'zod'
 import { adminProcedure, createTRPCRouter, protectedProcedure } from '../init'
 
 export const insightsRouter = createTRPCRouter({
-  /**
-   * Get an insight by ID
-   */
   getById: protectedProcedure.input(z.object({ id: z.string() })).query(async ({ input, ctx }) => {
     return insightsService.getById(input.id, ctx.user.id)
   }),
 
-  /**
-   * Get all insights for the current user
-   */
   getAll: protectedProcedure
     .input(
       z.object({
@@ -31,17 +25,10 @@ export const insightsRouter = createTRPCRouter({
         search: input.search,
       })
     }),
-
-  /**
-   * Delete an insight
-   */
   delete: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ input, ctx }) => {
     return insightsService.delete(input.id, ctx.user.id)
   }),
 
-  /**
-   * Update insight status
-   */
   updateStatus: protectedProcedure
     .input(
       z.object({
@@ -57,17 +44,9 @@ export const insightsRouter = createTRPCRouter({
       })
     }),
 
-  /**
-   * Download insight as PDF
-   */
   downloadPDF: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ input, ctx }) => {
     return insightsService.downloadPDF(input.id, ctx.user.id)
   }),
-
-  // Admin endpoints
-  /**
-   * Admin: Get all insights across all users
-   */
   adminGetAll: adminProcedure
     .input(
       z.object({
@@ -84,9 +63,6 @@ export const insightsRouter = createTRPCRouter({
       })
     }),
 
-  /**
-   * Admin: Get insights statistics
-   */
   adminGetStats: adminProcedure.query(async () => {
     return insightsService.adminGetStats()
   }),

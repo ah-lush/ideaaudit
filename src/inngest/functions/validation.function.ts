@@ -1,9 +1,9 @@
-import { inngest } from '../client'
 import { db } from '@/db'
-import { validationJobs, userSubscriptions, insights } from '@/db/schema'
-import { eq, and, lt } from 'drizzle-orm'
+import { insights, userSubscriptions, validationJobs } from '@/db/schema'
 import { runValidationWorkflow } from '@/services/validation/graph'
 import { createInitialState } from '@/services/validation/state-schema'
+import { and, eq, lt } from 'drizzle-orm'
+import { inngest } from '../client'
 
 export const validateStartupIdea = inngest.createFunction(
   {
@@ -15,9 +15,7 @@ export const validateStartupIdea = inngest.createFunction(
   async ({ event, step, logger }) => {
     const { jobId, userId, projectName, idea, industry, team } = event.data
 
-    // Step 1: Check subscription limits
     await step.run('check-limits', async () => {
-      // Get or create user subscription
       let subscription = await db.query.userSubscriptions.findFirst({
         where: eq(userSubscriptions.userId, userId),
       })
@@ -27,7 +25,6 @@ export const validateStartupIdea = inngest.createFunction(
       const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
 
       if (!subscription) {
-        // Create free tier subscription with period dates
         const [newSub] = await db
           .insert(userSubscriptions)
           .values({
@@ -42,10 +39,9 @@ export const validateStartupIdea = inngest.createFunction(
         subscription = newSub
       }
 
-      // Reset counter if new month (check if currentPeriodEnd exists and has passed)
       const shouldReset = subscription.currentPeriodEnd
         ? subscription.currentPeriodEnd < now
-        : subscription.createdAt < monthStart // Fallback for old records
+        : subscription.createdAt < monthStart
 
       if (shouldReset) {
         await db
@@ -62,7 +58,9 @@ export const validateStartupIdea = inngest.createFunction(
 
       // Check limit (negative means unlimited for pro)
       if (subscription.validationsLimit >= 0 && subscription.validationsThisMonth >= subscription.validationsLimit) {
-        throw new Error(`Monthly validation limit reached (${subscription.validationsLimit}/${subscription.validationsLimit})`)
+        throw new Error(
+          `Monthly validation limit reached (${subscription.validationsLimit}/${subscription.validationsLimit})`,
+        )
       }
 
       // Increment usage
@@ -115,7 +113,7 @@ export const validateStartupIdea = inngest.createFunction(
           // Emit progress event for real-time updates
           await inngest.send({
             name: 'validation/progress',
-            data: { jobId, progress, currentStep: stage }
+            data: { jobId, progress, currentStep: stage },
           })
         } catch (error) {
           console.error('Failed to update progress:', error)
@@ -125,7 +123,7 @@ export const validateStartupIdea = inngest.createFunction(
       const workflowResult = await runValidationWorkflow(
         initialState,
         600000, // 10 min timeout
-        onProgress
+        onProgress,
       )
 
       return workflowResult
@@ -134,7 +132,7 @@ export const validateStartupIdea = inngest.createFunction(
     // Step 4: Save results to validation job
     await step.run('save-results', async () => {
       const hasErrors = result.errors.length > 0
-      const hasFatalError = result.errors.some(e => e.node === 'synthesis' || e.node === 'market_research')
+      const hasFatalError = result.errors.some((e) => e.node === 'synthesis' || e.node === 'market_research')
 
       await db
         .update(validationJobs)
@@ -142,7 +140,7 @@ export const validateStartupIdea = inngest.createFunction(
           status: hasFatalError ? 'failed' : 'completed',
           progress: hasFatalError ? result.progress : 100,
           reportData: result.finalReport ? JSON.stringify(result.finalReport) : null,
-          errorMessage: hasErrors ? result.errors.map(e => `${e.node}: ${e.error}`).join('; ') : null,
+          errorMessage: hasErrors ? result.errors.map((e) => `${e.node}: ${e.error}`).join('; ') : null,
           completedAt: new Date(),
           updatedAt: new Date(),
         })
@@ -150,7 +148,7 @@ export const validateStartupIdea = inngest.createFunction(
     })
 
     // Step 5: Create insight record (only if successful)
-    const hasFatalError = result.errors.some(e => e.node === 'synthesis' || e.node === 'market_research')
+    const hasFatalError = result.errors.some((e) => e.node === 'synthesis' || e.node === 'market_research')
 
     let insightId: string | null = null
 
@@ -179,12 +177,11 @@ export const validateStartupIdea = inngest.createFunction(
       jobId,
       insightId,
       status: hasFatalError ? 'failed' : 'completed',
-      errors: result.errors.length > 0 ? result.errors : undefined
+      errors: result.errors.length > 0 ? result.errors : undefined,
     }
-  }
+  },
 )
 
-// Cleanup function to remove old jobs
 export const cleanupOldJobs = inngest.createFunction(
   {
     id: 'cleanup-old-validation-jobs',
@@ -199,12 +196,7 @@ export const cleanupOldJobs = inngest.createFunction(
       // Delete completed jobs older than 30 days
       await db
         .delete(validationJobs)
-        .where(
-          and(
-            eq(validationJobs.status, 'completed'),
-            lt(validationJobs.completedAt!, thirtyDaysAgo)
-          )
-        )
+        .where(and(eq(validationJobs.status, 'completed'), lt(validationJobs.completedAt!, thirtyDaysAgo)))
     })
-  }
+  },
 )
